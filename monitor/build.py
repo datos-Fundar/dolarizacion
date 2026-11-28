@@ -327,7 +327,29 @@ def combinar_fuentes(key: str, amb: pd.Series | None, ad: pd.Series | None, cale
     out = amb.combine_first(ad).rename(key)
     if key == "usd_ccl" and calendario is not None and len(calendario):
         out = correr_atraso(out, calendario, pd.Timestamp(config.CCL_ATRASO_HASTA))
+    if key == "usd_ccl" and not out.empty:
+        out = out[~out.index.isin(feriados_eeuu(out.index.min(), out.index.max()))
+                  | (out.index <= pd.Timestamp(config.CCL_ATRASO_HASTA))]
     return out
+
+
+def feriados_eeuu(desde, hasta) -> pd.DatetimeIndex:
+    """Días sin rueda en Nueva York. El CCL de esos días sale de muy pocas
+    operaciones locales y suele saltar y volver al día siguiente (Thanksgiving
+    2026: +3,1% y −4,4%); se toma como sin dato."""
+    from pandas.tseries.holiday import (AbstractHolidayCalendar, GoodFriday, USLaborDay,
+                                        USMartinLutherKingJr, USMemorialDay, USPresidentsDay,
+                                        USThanksgivingDay, Holiday, nearest_workday)
+
+    class NuevaYork(AbstractHolidayCalendar):
+        rules = [Holiday("Año nuevo", month=1, day=1, observance=nearest_workday),
+                 USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay,
+                 Holiday("Juneteenth", month=6, day=19, start_date="2022-01-01", observance=nearest_workday),
+                 Holiday("Independencia", month=7, day=4, observance=nearest_workday),
+                 USLaborDay, USThanksgivingDay,
+                 Holiday("Navidad", month=12, day=25, observance=nearest_workday)]
+
+    return NuevaYork().holidays(desde, hasta)
 
 
 def correr_atraso(s: pd.Series, calendario, hasta: pd.Timestamp) -> pd.Series:

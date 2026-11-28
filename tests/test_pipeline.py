@@ -800,3 +800,15 @@ def test_correr_atraso_del_ccl():
     assert out.to_dict() == {pd.Timestamp("2020-03-16"): 1.0, pd.Timestamp("2020-03-17"): 2.0,
                              pd.Timestamp("2020-03-18"): 3.0, pd.Timestamp("2020-03-20"): 4.0,
                              pd.Timestamp("2020-03-23"): 5.0}
+
+
+def test_ccl_sin_feriados_de_eeuu():
+    import pandas as pd
+    from monitor import build
+    fechas = pd.bdate_range("2026-11-23", "2026-11-27")
+    s = pd.Series([1722.0, 1795.98, 1779.2, 1834.47, 1754.46], index=fechas)
+    out = build.combinar_fuentes("usd_ccl", s, None, fechas)
+    assert pd.Timestamp("2026-11-26") not in out.index  # Thanksgiving
+    assert len(out) == 4
+    mep = build.combinar_fuentes("usd_mep", s, None, fechas)
+    assert pd.Timestamp("2026-11-26") in mep.index

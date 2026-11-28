@@ -218,6 +218,8 @@ def limpiar_diaria(s: pd.Series, calendario: pd.DatetimeIndex | None = None, sin
     calendario del BCRA, los días sin rueda (feriados). Con `sin_repetidos`,
     un valor idéntico al del día hábil anterior cuenta como sin dato."""
     s = s.dropna()
+    if s.empty:
+        return pd.Series(dtype=float, index=pd.DatetimeIndex([]), name=s.name)
     s = s[s.index.day_of_week < 5]
     if calendario is not None and len(calendario):
         desde, hasta = calendario.min(), calendario.max()
