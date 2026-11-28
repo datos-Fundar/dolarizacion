@@ -653,6 +653,8 @@ def run(offline: bool = False) -> dict:
                 **indicators.reservas_netas_mensual(posicion_bcra, load_fmi_programa(offline))}
     payload = build_payload(panel, ipd, compras, status, publicar, flujos=load_flujos_financieros())
     payload["monthly"]["licitaciones_dl"] = load_licitaciones_dl(offline)
+    payload["monthly"]["licitaciones_mes"] = [{k: (v if k == "mes" else _clean(v)) for k, v in r.items()}
+                                              for r in licitaciones.flujo_mensual().to_dict("records")]
     payload["monthly"]["reservas_factores"] = reservas_por_origen(daily)
 
     # Panel diario completo, útil para análisis en Excel / R / Stata.

@@ -812,3 +812,18 @@ def test_ccl_sin_feriados_de_eeuu():
     assert len(out) == 4
     mep = build.combinar_fuentes("usd_mep", s, None, fechas)
     assert pd.Timestamp("2026-11-26") in mep.index
+
+
+def test_licitaciones_flujo_mensual():
+    import pandas as pd
+    from monitor import licitaciones
+    df = pd.DataFrame([
+        {"fecha": "2026-01-10", "tipo": "dl", "ticker": "A", "vno_ofertado_usd": 150.0, "vno_adjudicado_usd": 100.0,
+         "vencimiento": "2026-03-15", "vno_circulacion_usd": None},
+        {"fecha": "2026-03-05", "tipo": "dual", "ticker": "B", "vno_ofertado_usd": 80.0, "vno_adjudicado_usd": 60.0,
+         "vencimiento": "2027-01-29", "vno_circulacion_usd": 500.0},
+    ])
+    m = licitaciones.flujo_mensual(df).set_index("mes")
+    assert m.loc["2026-01", "dl_colocado"] == 100 and m.loc["2026-01", "ofrecido"] == 150
+    assert m.loc["2026-03", "dl_vencido"] == 100 and m.loc["2026-03", "duales_colocado"] == 60
+    assert m.loc["2026-03", "neto"] == -40

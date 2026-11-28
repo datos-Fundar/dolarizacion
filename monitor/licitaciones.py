@@ -231,6 +231,31 @@ def neto_total(ventana: int = 30, df: pd.DataFrame | None = None) -> pd.Series:
     return dl
 
 
+def flujo_mensual(df: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Por mes (millones de USD): lo colocado y lo vencido en dólar linked y en
+    duales con dólar linked (de éstos, sólo lo licitado en efectivo), lo
+    ofrecido en dólar linked y el neto. Es lo mismo que suma licit_dl, por mes
+    calendario en vez de 30 días."""
+    df = cargar() if df is None else df
+    if df.empty:
+        return pd.DataFrame(columns=["mes", "dl_colocado", "dl_vencido", "duales_colocado", "duales_vencido",
+                                     "ofrecido", "neto"])
+    dl = flujo_neto(1, df)
+    cols = {"dl_colocado": dl["adjudicado"], "dl_vencido": dl["vencido"]}
+    if (df["tipo"] == "dual").any():
+        du = flujo_neto(1, df, tipo="dual", solo_efectivo=True)
+        cols |= {"duales_colocado": du["adjudicado"], "duales_vencido": du["vencido"]}
+    m = pd.DataFrame(cols).fillna(0.0).resample("MS").sum()
+    for c in ("duales_colocado", "duales_vencido"):
+        if c not in m:
+            m[c] = 0.0
+    of = df[df["tipo"].fillna("dl") == "dl"].assign(fecha=lambda x: pd.to_datetime(x["fecha"]))
+    m["ofrecido"] = of.groupby(pd.Grouper(key="fecha", freq="MS"))["vno_ofertado_usd"].sum().reindex(m.index, fill_value=0.0)
+    m["neto"] = m["dl_colocado"] + m["duales_colocado"] - m["dl_vencido"] - m["duales_vencido"]
+    m.index = m.index.strftime("%Y-%m")
+    return m.rename_axis("mes").reset_index()
+
+
 def fusionar(otro: str) -> pd.DataFrame:
     """Une el CSV guardado con otra copia (p. ej. la que ya está en GitHub):
     la serie sólo se agranda, así que ninguna de las dos pierde filas."""

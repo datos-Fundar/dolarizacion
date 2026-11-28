@@ -82,6 +82,7 @@ h2 { font-size: 17px; line-height: 1.25; font-weight: 700; margin: 0 0 3px; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
 .kv b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kv b small { font-weight: 400; color: var(--muted); }
+@media (max-width: 560px) { .kv { grid-template-columns: 1fr; gap: 0; } .kv span:not(.sw) { margin-top: 8px; } .kv b { white-space: normal; } }
 .kv .sw { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .subs-t { margin-top: 14px; font-size: 12px; color: var(--muted); }
 .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
@@ -319,12 +320,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       <p class="note">Millones de USD por mes.</p>
       <div class="chart" id="c-ph" role="img" aria-label="Compras de dólares de personas humanas"></div>
     </div>
-    <div class="card con-tools" id="g-licitaciones" data-chart="c-dl" data-titulo="Licitaciones del Tesoro: instrumentos dólar linked" data-nota="Millones de USD de valor nominal, por licitación." data-fuente="Secretaría de Finanzas">
+    <div class="card con-tools" id="g-licitaciones" data-chart="c-dl" data-titulo="Licitaciones del Tesoro: ¿da o retira cobertura en dólar linked?" data-nota="Millones de USD de valor nominal por mes. Arriba, lo colocado; abajo, lo que venció; la línea es el neto." data-fuente="Secretaría de Finanzas">
       <span class="tools"></span>
-      <h2>Licitaciones del Tesoro: instrumentos dólar linked</h2>
-      <p class="note">Millones de USD de valor nominal, por licitación: lo que ofrecieron los inversores y lo que adjudicó el Tesoro. Es demanda de cobertura cambiaria que absorbe el Tesoro. Al índice entra el financiamiento neto (lo adjudicado en 30 días menos lo que venció), sumando los bonos duales con dólar linked. No incluye conversiones. Fuente: Secretaría de Finanzas.</p>
+      <h2>Licitaciones del Tesoro: ¿da o retira cobertura en dólar linked?</h2>
+      <p class="note">Millones de USD de valor nominal por mes: arriba, lo que colocó el Tesoro en dólar linked y en duales con dólar linked; abajo, lo que venció. La línea es el neto: si está arriba de cero, el mercado tomó más cobertura cambiaria de la que se le venció. Al índice entra el neto de los últimos 30 días. No incluye canjes. Fuente: Secretaría de Finanzas.</p>
       <div class="kv" id="dl-kv"></div>
-      <div class="chart" id="c-dl" role="img" aria-label="Instrumentos dólar linked ofrecidos y adjudicados en las licitaciones del Tesoro"></div>
+      <div class="chart" id="c-dl" role="img" aria-label="Colocaciones, vencimientos y financiamiento neto del Tesoro en dólar linked, por mes"></div>
     </div>
   </section>
 
@@ -1055,19 +1056,28 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
   function renderLicitaciones() {
     const lic = (DATA.monthly && DATA.monthly.licitaciones_dl) || [];
-    if (!lic.length) { document.getElementById("dl-kv").innerHTML = ""; return emptyState("c-dl", "Sin datos de licitaciones todavía."); }
+    const mes = (DATA.monthly && DATA.monthly.licitaciones_mes) || [];
+    if (!mes.length) { document.getElementById("dl-kv").innerHTML = ""; return emptyState("c-dl", "Sin datos de licitaciones todavía."); }
+    const neto30 = (DATA.series.licit_dl && DATA.series.licit_dl.data || []).filter((d) => d[1] != null).pop();
     const u = lic[lic.length - 1];
-    const fecha = new Date(u.fecha + "T12:00:00").toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
-    document.getElementById("dl-kv").innerHTML = `<span>Última licitación</span><b>${fecha}</b>
-      <span>Adjudicado / ofrecido</span><b>USD ${nf(u.adjudicado_usd, 0)} M / USD ${nf(u.ofertado_usd, 0)} M <small>(${u.instrumentos})</small></b>`;
+    const fmtF = (f) => new Date(f + "T12:00:00").toLocaleDateString("es-AR", { day: "numeric", month: "long" });
+    const sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + "USD " + nf(Math.abs(v), 0) + " M";
+    document.getElementById("dl-kv").innerHTML =
+      (neto30 ? `<span>Neto de los últimos 30 días</span><b>${sg(neto30[1])} <small>(del ${fmtF(new Date(new Date(neto30[0] + "T12:00:00") - 29 * 864e5).toISOString().slice(0, 10))} al ${fmtF(neto30[0])}; es lo que entra al índice)</small></b>` : "") +
+      (u ? `<span>Última licitación (${fmtF(u.fecha)})</span><b>Colocó USD ${nf(u.adjudicado_usd + (u.duales_usd || 0), 0)} M` +
+        (u.duales_usd ? ` <small>(${nf(u.adjudicado_usd, 0)} en dólar linked y ${nf(u.duales_usd, 0)} en duales)</small>` : "") + `</b>` : "");
     const c = mount("c-dl");
-    const days = rangeDays ? Math.max(rangeDays, 730) : 0;
-    const desdeF = days ? new Date(new Date(u.fecha) - days * 864e5).toISOString().slice(0, 10) : lic[0].fecha;
-    const desde = (lic.find((r) => r.fecha >= desdeF) || lic[0]).fecha;
-    const byF = new Map(lic.map((r) => [r.fecha, r]));
+    const meses = mes.map((r) => r.mes);
+    const nombre = (m) => { const [y, mm] = m.split("-"); return new Date(+y, +mm - 1, 15).toLocaleDateString("es-AR", { month: "short", year: "2-digit" }).replace(".", ""); };
+    const hoyMes = new Date().toISOString().slice(0, 7);
+    const n = rangeDays ? Math.max(12, Math.round(Math.max(rangeDays, 730) / 30.4)) : meses.length;
+    const desde = meses[Math.max(0, meses.length - n)];
+    const byM = new Map(mes.map((r) => [r.mes, r]));
+    const neg = (k) => mes.map((r) => (r[k] ? -r[k] : null));
+    const pos = (k) => mes.map((r) => r[k] || null);
     c.setOption({
       animation: false, textStyle: { fontFamily: css("--font"), color: css("--ink-2") },
-      grid: { left: 8, right: 16, top: 36, bottom: 34, containLabel: true },
+      grid: { left: 8, right: 16, top: c.getWidth() < 560 ? 56 : 34, bottom: 34, containLabel: true },
       dataZoom: [
         { type: "inside", xAxisIndex: 0, filterMode: "filter", startValue: desde },
         { type: "slider", xAxisIndex: 0, filterMode: "filter", startValue: desde, height: 14, bottom: 4, showDetail: false,
@@ -1076,22 +1086,28 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
           handleStyle: { color: css("--surface"), borderColor: css("--axis") }, moveHandleStyle: { color: css("--axis") } },
       ],
       tooltip: {
-        trigger: "axis", confine: true, backgroundColor: css("--tt-bg"), borderColor: css("--tt-bg"), borderRadius: 8, padding: [8, 10],
+        trigger: "axis", confine: true, axisPointer: { type: "shadow" }, backgroundColor: css("--tt-bg"), borderColor: css("--tt-bg"), borderRadius: 8, padding: [8, 10],
         textStyle: { color: css("--tt-ink"), fontSize: 12 },
         formatter: (ps) => {
-          const r = byF.get(ps[0].name);
-          return `Licitación del ${ps[0].name}<br><b>Adjudicado: USD ${nf(r.adjudicado_usd, 0)} M</b><br>Ofrecido: USD ${nf(r.ofertado_usd, 0)} M` +
-            (r.duales_usd ? `<br>Duales con dólar linked: USD ${nf(r.duales_usd, 0)} M` : "") +
-            (r.instrumentos ? `<br><span style="opacity:.75">${r.instrumentos}</span>` : "");
+          const m = meses[ps[0].dataIndex], r = byM.get(m);
+          const fila = (t, v) => v ? `<br>${t}: USD ${nf(v, 0)} M` : "";
+          return `<b>${nombre(m)}${m === hoyMes ? " (en curso)" : ""}</b>` +
+            `<br><b>Neto: ${sg(r.neto)}</b>` +
+            fila("Colocado en dólar linked", r.dl_colocado) + fila("Colocado en duales", r.duales_colocado) +
+            fila("Vencido de dólar linked", r.dl_vencido) + fila("Vencido de duales", r.duales_vencido) +
+            (r.ofrecido ? `<br><span style="opacity:.75">Ofrecido en dólar linked: USD ${nf(r.ofrecido, 0)} M</span>` : "");
         },
       },
-      xAxis: { type: "category", data: lic.map((r) => r.fecha), axisTick: { show: false }, axisLine: { lineStyle: { color: css("--axis") } }, axisLabel: { color: css("--muted"), fontSize: 11, hideOverlap: true } },
+      xAxis: { type: "category", data: meses, axisTick: { show: false }, axisLine: { onZero: true, lineStyle: { color: css("--axis") } },
+        axisLabel: { color: css("--muted"), fontSize: 11, hideOverlap: true, formatter: nombre } },
       yAxis: { type: "value", axisLabel: { color: css("--muted"), fontSize: 11, formatter: (v) => nf(v, 0) }, splitLine: { lineStyle: { color: css("--grid") } } },
-      legend: { top: 0, left: 0, icon: "roundRect", itemWidth: 12, itemHeight: 3, textStyle: { color: css("--ink-2"), fontSize: 12 } },
+      legend: { top: 0, left: 0, right: 0, icon: "roundRect", itemWidth: 12, itemHeight: 8, itemGap: 14, textStyle: { color: css("--ink-2"), fontSize: 12 } },
       series: [
-        { name: "Ofrecido", type: "bar", barMaxWidth: 14, barGap: "10%", data: lic.map((r) => r.ofertado_usd), itemStyle: { color: css("--s3"), borderRadius: [4, 4, 0, 0] } },
-        { name: "Adjudicado", type: "bar", barMaxWidth: 14, data: lic.map((r) => r.adjudicado_usd), itemStyle: { color: css("--s1"), borderRadius: [4, 4, 0, 0] } },
-        { name: "Duales con dólar linked (adjudicado)", type: "bar", barMaxWidth: 14, data: lic.map((r) => r.duales_usd || null), itemStyle: { color: css("--s2"), borderRadius: [4, 4, 0, 0] } },
+        { name: "Colocado: dólar linked", type: "bar", stack: "f", barMaxWidth: 18, data: pos("dl_colocado"), itemStyle: { color: css("--s1") } },
+        { name: "Colocado: duales", type: "bar", stack: "f", data: pos("duales_colocado"), itemStyle: { color: css("--s3") } },
+        { name: "Vencido", type: "bar", stack: "f", data: mes.map((r) => (r.dl_vencido + r.duales_vencido) ? -(r.dl_vencido + r.duales_vencido) : null), itemStyle: { color: css("--s2") } },
+        { name: "Neto", type: "line", data: mes.map((r) => r.neto), symbol: "circle", symbolSize: 5, z: 5,
+          lineStyle: { color: css("--ink"), width: 1.5 }, itemStyle: { color: css("--ink") } },
       ],
     });
   }
