@@ -96,7 +96,7 @@ def descomponer(mn: pd.Series, me_usd: pd.Series, tc: pd.Series, freq: str = "ME
       los saldos en dólares.
     Los dos suman exactamente el cambio total.
     """
-    df = pd.concat({"mn": mn, "me": me_usd, "tc": tc}, axis=1).sort_index().ffill().dropna()
+    df = pd.concat({"mn": mn, "me": me_usd, "tc": tc}, axis=1, sort=True).sort_index().ffill().dropna()
     m = df.resample(freq).last().dropna()
     d = lambda me, mnv, e: me * e / (me * e + mnv) * 100  # noqa: E731
     prev = m.shift(1)

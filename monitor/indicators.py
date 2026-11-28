@@ -25,7 +25,7 @@ def business_days(series: dict[str, pd.Series]) -> pd.DatetimeIndex:
         if s is not None and not s.empty:
             dates = dates.union(s.index)
     hoy = pd.Timestamp.now(tz="America/Argentina/Buenos_Aires").tz_localize(None).normalize()
-    dates = dates[(dates.dayofweek < 5) & (dates <= hoy)]
+    dates = dates[(dates.day_of_week < 5) & (dates <= hoy)]
     return dates.sort_values()
 
 
