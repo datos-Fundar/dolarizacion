@@ -128,11 +128,11 @@ def grafico_png(d: dict, dias: int = 365) -> bytes | None:
     ax.grid(axis="y", color="#D9D6CC", lw=0.5)
     ult = serie.iloc[-1]
     ax.scatter([x[-1]], [ult], s=14, color=INK, zorder=3)
-    ax.annotate(f"{serie.index[-1].day} {nombres[serie.index[-1].month - 1]}\n{_n(ult, 1)}", (x[-1], ult),
-                xytext=(-4, 10 if ult < 80 else -22), textcoords="offset points", ha="right", fontsize=7.5,
+    ax.annotate(f"{serie.index[-1].day} {nombres[serie.index[-1].month - 1]}\n{_signo(ult)}", (x[-1], ult),
+                xytext=(-4, 10 if ult < 6 else -22), textcoords="offset points", ha="right", fontsize=7.5,
                 fontweight="bold", color=INK)
-    ax.text(0, 97, "presión", fontsize=6.5, color="#C4505A", va="top")
-    ax.text(0, 3, "alivio", fontsize=6.5, color="#1F6B4E", va="bottom")
+    ax.text(0, config.INDICE_MAX - 0.6, "presión", fontsize=6.5, color="#C4505A", va="top")
+    ax.text(0, config.INDICE_MIN + 0.6, "alivio", fontsize=6.5, color="#1F6B4E", va="bottom")
     fig.text(0.05, 0.085, "Fuente: elaboración propia con datos de BCRA, Ámbito, ArgentinaDatos, A3 Mercados y Secretaría de Finanzas.",
              fontsize=5.5, color="#606060")
     fig.add_artist(plt.Line2D([0.05, 0.95], [0.06, 0.06], color=INK, lw=1.6))
