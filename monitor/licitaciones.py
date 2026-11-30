@@ -118,7 +118,10 @@ def parse(t: str, url: str = "") -> list[dict]:
             continue
         vals = []
         for k in range(i + 1, min(i + 16, len(L))):
-            if re.match(r"(LETRA|BONO|\(\*|[a-h]\))", L[k]):
+            # Corta en el próximo instrumento o en el comienzo de otro bloque
+            # (p. ej. "2) Instrumentos denominados ... en dólares"), para no
+            # tomar números de la tabla siguiente.
+            if re.match(r"(LETRA|BONO|\(\*|[a-h]\)|\d\)|Resultado|Total|Seguidamente|Instrumento|VNO|Adicionalmente)", L[k], re.I):
                 break
             vals.append(L[k])
         # Las columnas vienen siempre en el mismo orden: VNO ofrecido y

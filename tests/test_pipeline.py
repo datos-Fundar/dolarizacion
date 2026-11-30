@@ -838,3 +838,15 @@ def test_anexo_se_busca_si_falta_el_mes_anterior():
     c = pd.DataFrame({"fecha": ["2026-08", "2026-09"]})
     assert build.falta_mes_anterior(c, date(2026, 11, 30))
     assert not build.falta_mes_anterior(c, date(2026, 10, 15))
+
+
+def test_licitaciones_no_toma_numeros_de_la_tabla_siguiente():
+    from monitor import licitaciones
+    lineas = ["Resultado de la licitación", "27 de mayo de 2026", "x", "x", "x", "x", "x", "x", "x",
+              "d) Instrumentos licitados Dólar Linked:",
+              "LETRA DEL TESORO NACIONAL VINCULADA AL DÓLAR ESTADOUNIDENSE CERO CUPÓN CON VENCIMIENTO 31 DE MARZO DE 2027 (D31M7 - nueva);",
+              "USD 1.009", "USD 787", "$ 1.059.797", "USD 956,11", "5,50%", "USD 787",
+              "2) Instrumentos denominados y con integración exclusivamente en dólares estadounidenses.",
+              "Total VNO Ofertado (*)", "USD 700", "USD 628"]
+    filas = licitaciones.parse("\n".join(lineas))
+    assert len(filas) == 1 and filas[0]["vno_circulacion_usd"] == 787
