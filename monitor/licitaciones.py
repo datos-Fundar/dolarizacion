@@ -174,6 +174,108 @@ def _cache():
     return config.SERIES_DIR / "licitaciones_dl.csv"
 
 
+# ---------------------------------------------------------------------------
+# Conversiones (canjes) de instrumentos dólar linked
+# ---------------------------------------------------------------------------
+# Antes de cada vencimiento, Finanzas suele ofrecer convertir la letra que vence
+# en otras dólar linked. Eso no es cobertura nueva ni cobertura que se pierde:
+# saca VNO del instrumento que vence (lo "rescatado") y lo suma a los nuevos.
+# Sin esto, lo que vence se sobreestima (se cuenta como vencido lo que se
+# convirtió) y el stock de los instrumentos nuevos queda corto.
+CONV_COLUMNAS = ["fecha", "origen", "vencimiento_origen", "vno_rescatado_usd", "pct_convertido", "destino",
+                 "vencimiento_destino", "vno_adjudicado_usd", "url"]
+_TICKER_DL = re.compile(r"\b(D\d{2}[A-Z]\d|TZV[A-Z0-9]{2,3})\b")
+
+
+def _conv_cache():
+    return config.SERIES_DIR / "conversiones_dl.csv"
+
+
+def cargar_conversiones() -> pd.DataFrame:
+    if _conv_cache().exists():
+        return pd.read_csv(_conv_cache(), dtype={"fecha": str, "vencimiento_origen": str, "vencimiento_destino": str})
+    return pd.DataFrame(columns=CONV_COLUMNAS)
+
+
+def parse_conversion(t: str, url: str = "", vencimientos: dict | None = None) -> list[dict]:
+    """Resultado de una licitación de conversión de un instrumento dólar
+    linked: una fila por instrumento recibido, con el VNO rescatado del que
+    se entrega (el total, repetido en cada fila)."""
+    L = _lineas(t)
+    fecha = next((f"{m.group(3)}-{_MESES[m.group(2)]:02d}-{int(m.group(1)):02d}" for l in L[:20]
+                  for m in [re.fullmatch(r"(\d{1,2}) de ([a-z]+) de (\d{4})", l.strip())] if m and m.group(2) in _MESES), None)
+    titulo = next((l for l in L if re.match(r"Resultado de la (licitaci[oó]n para la )?conversi", l, re.I)), "")
+    m = _TICKER_DL.search(titulo)
+    if not (fecha and m):
+        return []
+    origen = m.group(1)
+    venc_o = _vto(titulo) or (vencimientos or {}).get(origen)
+    filas, rescatado = [], None
+    # "El total adjudicado representa el 75% del VNO en circulación": con eso
+    # se sabe el stock del instrumento que se entrega justo antes del canje.
+    pct = next((_num(mp.group(1)) for l in L for mp in [re.search(r"representa (?:el )?([\d\.]+(?:,\d+)?)\s*% del VNO en circulaci", l, re.I)] if mp), None)
+    for i, l in enumerate(L):
+        mt = re.search(r"rescatado\b.*?\bUSD\s*([\d\.]+(?:,\d+)?)", l, re.I)
+        if mt:
+            rescatado = _num(mt.group(1))
+        if re.fullmatch(r"VNO RESCATADO TOTAL.*", l.strip(), re.I) and i + 1 < len(L):
+            mt = re.fullmatch(r"USD\s*([\d\.]+(?:,\d+)?)", L[i + 1].strip())
+            if mt:
+                rescatado = _num(mt.group(1))
+        if not (re.match(r"(LETRA|BONO)", l, re.I) and _DL.search(l)):
+            continue
+        nums = []
+        for k in range(i + 1, min(i + 8, len(L))):
+            if re.match(r"(LETRA|BONO|VNO|El VNO|\(\*)", L[k], re.I):
+                break
+            mt = re.fullmatch(r"USD\s*([\d\.]+(?:,\d+)?)", L[k].strip())
+            if mt:
+                nums.append(_num(mt.group(1)))
+        if len(nums) < 3:
+            continue
+        td = _TICKER_DL.search(" ".join(re.findall(r"\(([^)]*)\)", l)))
+        filas.append({"fecha": fecha, "origen": origen, "vencimiento_origen": venc_o, "destino": td.group(1) if td else "",
+                      "vencimiento_destino": _vto(l), "vno_adjudicado_usd": nums[1], "url": url,
+                      "_resc": nums[3] if len(nums) >= 4 else None})
+    if rescatado is None and filas:
+        # Formato con una columna "VNO a ser rescatado": el total viene en la
+        # primera fila (si hay una por fila, se suman).
+        parciales = [f["_resc"] for f in filas if f["_resc"] is not None]
+        rescatado = sum(parciales) if len(parciales) == len(filas) else (parciales[0] if parciales else None)
+    for f in filas:
+        f.pop("_resc")
+        f["vno_rescatado_usd"] = rescatado
+        f["pct_convertido"] = pct
+    return filas
+
+
+def actualizar_conversiones(paginas: range = range(0, 3)) -> pd.DataFrame:
+    previo = cargar_conversiones()
+    vistos = set(previo["url"]) if not previo.empty else set()
+    lic = cargar()
+    venc = dict(zip(lic["ticker"], lic["vencimiento"]))
+    filas = []
+    for p in paginas:
+        t = _get(f"{NOTICIAS}?page={p}")
+        for h in dict.fromkeys(re.findall(r'href="(/noticias/resultado[^"]*conversi[^"]*)"', t)):
+            if h in vistos or not re.search(r"lelink|linked", h, re.I):
+                continue
+            try:
+                filas += parse_conversion(_get(BASE + h), h, venc)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("licitaciones: no se pudo leer la conversión %s (%s)", h, exc)
+            time.sleep(0.4)
+        time.sleep(0.4)
+    if not filas:
+        return previo
+    nuevo = pd.concat([previo, pd.DataFrame(filas)], ignore_index=True).drop_duplicates(["url", "destino"], keep="last")
+    nuevo = nuevo.sort_values(["fecha", "destino"])
+    config.SERIES_DIR.mkdir(parents=True, exist_ok=True)
+    nuevo[CONV_COLUMNAS].to_csv(_conv_cache(), index=False)
+    log.info("licitaciones: %d conversiones dólar linked nuevas", len(filas))
+    return nuevo
+
+
 def cargar() -> pd.DataFrame:
     if _cache().exists():
         return pd.read_csv(_cache(), dtype={"fecha": str, "vencimiento": str}).reindex(columns=COLUMNAS)
@@ -220,30 +322,32 @@ def por_licitacion(df: pd.DataFrame | None = None) -> pd.DataFrame:
     return g.reset_index()
 
 
-def neto_total(ventana: int = 30, df: pd.DataFrame | None = None) -> pd.Series:
+def neto_total(ventana: int = 30, df: pd.DataFrame | None = None, conv: pd.DataFrame | None = None) -> pd.Series:
     """Financiamiento neto del Tesoro en instrumentos con cobertura
     cambiaria, por día (millones de USD): dólar linked (adjudicado menos lo
     que vence de su stock) más duales con dólar linked (lo licitado en
     efectivo menos esa misma parte cuando vence: casi todo su stock vino de
     canjes, que no se cuentan)."""
-    df = cargar() if df is None else df
-    dl = flujo_neto(ventana, df)["neto"]
+    if df is None:
+        df, conv = cargar(), (cargar_conversiones() if conv is None else conv)
+    dl = flujo_neto(ventana, df, conv=conv)["neto"]
     if (df["tipo"] == "dual").any():
         du = flujo_neto(ventana, df, tipo="dual", solo_efectivo=True)["neto"]
         dl = dl.add(du, fill_value=0.0)
     return dl
 
 
-def flujo_mensual(df: pd.DataFrame | None = None) -> pd.DataFrame:
+def flujo_mensual(df: pd.DataFrame | None = None, conv: pd.DataFrame | None = None) -> pd.DataFrame:
     """Por mes (millones de USD): lo colocado y lo vencido en dólar linked y en
     duales con dólar linked (de éstos, sólo lo licitado en efectivo), lo
     ofrecido en dólar linked y el neto. Es lo mismo que suma licit_dl, por mes
     calendario en vez de 30 días."""
-    df = cargar() if df is None else df
+    if df is None:
+        df, conv = cargar(), (cargar_conversiones() if conv is None else conv)
     if df.empty:
         return pd.DataFrame(columns=["mes", "dl_colocado", "dl_vencido", "duales_colocado", "duales_vencido",
                                      "ofrecido", "neto", "dl_stock", "duales_stock"])
-    dl = flujo_neto(1, df)
+    dl = flujo_neto(1, df, conv=conv)
     cols = {"dl_colocado": dl["adjudicado"], "dl_vencido": dl["vencido"]}
     if (df["tipo"] == "dual").any():
         du = flujo_neto(1, df, tipo="dual", solo_efectivo=True)
@@ -274,13 +378,15 @@ def fusionar(otro: str) -> pd.DataFrame:
 
 
 def flujo_neto(ventana: int = 30, df: pd.DataFrame | None = None, tipo: str = "dl",
-               solo_efectivo: bool = False) -> pd.DataFrame:
+               solo_efectivo: bool = False, conv: pd.DataFrame | None = None) -> pd.DataFrame:
     """Por día: lo adjudicado en dólar linked en los últimos `ventana` días,
     lo que venció en esos días y la diferencia (financiamiento neto), más el
     stock en circulación. Millones de USD. Cada instrumento se identifica por
     su vencimiento; lo que vence es su último VNO en circulación conocido (o,
     si el comunicado no lo trae, la suma de lo adjudicado)."""
-    df = cargar() if df is None else df
+    if df is None:
+        df = cargar()
+        conv = cargar_conversiones() if conv is None else conv
     df = df[(df["tipo"].fillna("dl") == tipo) & df["vencimiento"].notna()].copy()
     df["fecha"] = pd.to_datetime(df["fecha"])
     df["vencimiento"] = pd.to_datetime(df["vencimiento"])
@@ -292,16 +398,60 @@ def flujo_neto(ventana: int = 30, df: pd.DataFrame | None = None, tipo: str = "d
     hoy = pd.Timestamp.today().normalize()
     dias = pd.date_range(df["fecha"].min(), max(hoy, df["fecha"].max()), freq="D")
     adj = df.groupby("fecha")["vno_adjudicado_usd"].sum().reindex(dias, fill_value=0.0)
-    ult = df.groupby("vencimiento")["stock"].last()
-    venc = ult[ult.index <= dias[-1]].groupby(level=0).sum().reindex(dias, fill_value=0.0)
-    stock = pd.Series(0.0, index=dias)
-    for v, g in df.groupby("vencimiento"):
-        s = g.groupby("fecha")["stock"].last().reindex(dias).ffill().fillna(0.0)
-        stock += s.where(dias < v, 0.0)
+    if conv is not None and not conv.empty and tipo == "dl" and not solo_efectivo:
+        stock, venc = _stock_con_conversiones(df, conv, dias)
+    else:
+        ult = df.groupby("vencimiento")["stock"].last()
+        venc = ult[ult.index <= dias[-1]].groupby(level=0).sum().reindex(dias, fill_value=0.0)
+        stock = pd.Series(0.0, index=dias)
+        for v, g in df.groupby("vencimiento"):
+            s = g.groupby("fecha")["stock"].last().reindex(dias).ffill().fillna(0.0)
+            stock += s.where(dias < v, 0.0)
     w = f"{ventana}D"
     out = pd.DataFrame({"adjudicado": adj.rolling(w).sum(), "vencido": venc.rolling(w).sum(), "stock": stock})
     out["neto"] = out["adjudicado"] - out["vencido"]
     return out
+
+
+def _stock_con_conversiones(df: pd.DataFrame, conv: pd.DataFrame, dias: pd.DatetimeIndex) -> tuple[pd.Series, pd.Series]:
+    """Stock diario y vencimientos (millones de USD) con las conversiones:
+    en cada licitación el stock de un instrumento pasa a ser el VNO en
+    circulación que informa Finanzas (o se le suma lo adjudicado si no lo
+    informa); una conversión le resta lo rescatado al que se entrega y le suma
+    lo adjudicado al que se recibe. Vence lo que queda el día anterior."""
+    conv = conv.copy()
+    conv["fecha"] = pd.to_datetime(conv["fecha"])
+    for c in ("vencimiento_origen", "vencimiento_destino"):
+        conv[c] = pd.to_datetime(conv[c])
+    eventos: dict = {}
+    for _, r in df.iterrows():
+        circ = r["vno_circulacion_usd"]
+        eventos.setdefault(r["vencimiento"], []).append(
+            (r["fecha"], 0, ("fijar", circ) if pd.notna(circ) else ("sumar", r["vno_adjudicado_usd"])))
+    for _, r in conv.iterrows():
+        if pd.notna(r["vencimiento_destino"]):
+            eventos.setdefault(r["vencimiento_destino"], []).append((r["fecha"], 1, ("sumar", r["vno_adjudicado_usd"])))
+    for _, r in conv.drop_duplicates("url").iterrows():
+        if pd.notna(r["vencimiento_origen"]) and pd.notna(r["vno_rescatado_usd"]):
+            ev = eventos.setdefault(r["vencimiento_origen"], [])
+            pct = r.get("pct_convertido")
+            if pd.notna(pct) and pct > 0:
+                ev.append((r["fecha"], 0.5, ("fijar", r["vno_rescatado_usd"] / (pct / 100))))
+            ev.append((r["fecha"], 1, ("sumar", -r["vno_rescatado_usd"])))
+    stock = pd.Series(0.0, index=dias)
+    venc = pd.Series(0.0, index=dias)
+    for v, evs in eventos.items():
+        nivel, puntos = 0.0, {}
+        for f, _, (op, x) in sorted(evs, key=lambda e: (e[0], e[1])):
+            nivel = x if op == "fijar" else nivel + x
+            puntos[f] = max(nivel, 0.0)
+        s = pd.Series(puntos).sort_index()
+        s = s[~s.index.duplicated(keep="last")].reindex(dias.union(s.index)).ffill().fillna(0.0).reindex(dias)
+        stock += s.where(dias < v, 0.0)
+        if v <= dias[-1] and v >= dias[0]:
+            antes = s[dias < v]
+            venc[v] += float(antes.iloc[-1]) if len(antes) else 0.0
+    return stock, venc
 
 
 def main() -> None:

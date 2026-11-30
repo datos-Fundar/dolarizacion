@@ -850,3 +850,26 @@ def test_licitaciones_no_toma_numeros_de_la_tabla_siguiente():
               "Total VNO Ofertado (*)", "USD 700", "USD 628"]
     filas = licitaciones.parse("\n".join(lineas))
     assert len(filas) == 1 and filas[0]["vno_circulacion_usd"] == 787
+
+
+def test_conversion_dl_resta_al_que_vence(tmp_path, monkeypatch):
+    import pandas as pd
+    from monitor import config, licitaciones
+    monkeypatch.setattr(config, "SERIES_DIR", tmp_path)
+    texto = "\n".join([
+        "Resultado de la licitación para la conversión de la LELINK D30O6 en el marco del artículo 2°",
+        "20 de octubre de 2026",
+        "El total adjudicado representa el 72,85% del VNO en circulación de la LELINK D30O6.",
+        "LETRA DEL TESORO NACIONAL VINCULADA AL DÓLAR ESTADOUNIDENSE CERO CUPÓN CON VENCIMIENTO 30 DE NOVIEMBRE DE 2026 (D30N6 - reapertura)",
+        "USD 2.829", "USD 2.681", "USD 992,07", "USD 2.662",
+        "BONO DEL TESORO NACIONAL VINCULADO AL DÓLAR ESTADOUNIDENSE CERO CUPÓN CON VENCIMIENTO 30 DE JUNIO DE 2027 (TZV27 - reapertura)",
+        "USD 250", "USD 206", "USD 972,00", "USD 201",
+        "VNO RESCATADO TOTAL D30O6", "USD 3.896"])
+    filas = licitaciones.parse_conversion(texto, "u", {"D30O6": "2026-10-30"})
+    assert [f["destino"] for f in filas] == ["D30N6", "TZV27"]
+    assert filas[0]["vno_rescatado_usd"] == 3896 and filas[0]["pct_convertido"] == 72.85
+    conv = pd.DataFrame(filas)[licitaciones.CONV_COLUMNAS]
+    lic = pd.DataFrame([{"fecha": "2026-09-28", "tipo": "dl", "ticker": "D30O6", "vno_ofertado_usd": 841.0,
+                         "vno_adjudicado_usd": 774.0, "vencimiento": "2026-10-30", "vno_circulacion_usd": 5348.0}])
+    f = licitaciones.flujo_neto(1, lic, conv=conv)
+    assert round(f.loc["2026-10-30", "vencido"]) == 1452  # 5.348 menos los 3.896 convertidos
