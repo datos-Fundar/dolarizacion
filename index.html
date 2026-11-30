@@ -132,6 +132,20 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .anexo::backdrop { background: rgba(0, 0, 0, 0.35); }
 .anexo-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .anexo-head h2 { margin: 0; }
+/* "Explicado fácil": cada señal es un ladrillito que suma o resta. */
+.facil p { color: var(--ink-2); font-size: 15px; line-height: 1.55; max-width: 68ch; }
+.facil h3 { font-size: 16px; margin: 22px 0 8px; }
+.facil .hoy { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; background: var(--page); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.facil .hoy b { font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+.facil .escala { display: flex; height: 10px; border-radius: 99px; overflow: hidden; margin: 6px 0 4px; }
+.facil .escala-l { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.ladrillos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 6px 0 4px; }
+.ladrillo { background: var(--page); border-radius: 6px; border-top: 4px solid var(--c); padding: 9px 11px 10px; font-size: 13.5px; line-height: 1.35; color: var(--ink); }
+.ladrillo .efecto { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; }
+.ladrillo .efecto.sube { color: var(--up-bad); } .ladrillo .efecto.baja { color: var(--down-good); }
+.ladrillo small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.facil .grupo { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); margin: 14px 0 2px; display: flex; align-items: center; gap: 6px; }
+.facil .grupo i { width: 10px; height: 10px; border-radius: 2px; background: var(--c); display: inline-block; }
 #banner { display: none; margin-bottom: 16px; }
 /* Capa editorial: las claves de la semana */
 .claves { margin-bottom: 16px; padding: 20px 22px; border-left: 4px solid var(--verde); }
@@ -232,6 +246,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       <div class="seg" id="range" role="group" aria-label="Período">
         <button data-r="90">3M</button><button data-r="182">6M</button><button data-r="365" aria-pressed="true">1A</button><button data-r="730">2A</button><button data-r="1825">5A</button><button data-r="3650">10A</button><button data-r="0">Todo</button>
       </div>
+      <button class="btn" id="btn-facil" type="button">Explicado fácil</button>
       <button class="btn" id="btn-anexo" type="button">Anexo metodológico</button>
     </div>
   </header>
@@ -413,6 +428,22 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   </div>
 </div>
 
+<dialog id="facil" class="anexo facil" aria-labelledby="facil-t">
+  <div class="anexo-head"><h2 id="facil-t">El Dolarómetro, explicado fácil</h2><button class="btn" id="facil-cerrar" aria-label="Cerrar">Cerrar</button></div>
+  <h3>Qué es</h3>
+  <p>Es un <b>termómetro de las ganas de pasarse al dólar</b>. Va de −10 a +10. Si da 0, todo está normal. Si sube, cada vez más gente quiere sacarse los pesos de encima. Si baja, hay calma.</p>
+  <div class="hoy" id="facil-hoy"></div>
+  <h3>Cómo funciona: 14 ladrillitos</h3>
+  <p>Mira 14 señales todos los días. Cada una es un ladrillito que sube el termómetro o lo baja; si pasa lo contrario de lo que dice el ladrillito, empuja para el otro lado. Están agrupadas en tres subíndices:</p>
+  <div class="grupo" style="--c:var(--s1)"><i></i>Presión cambiaria</div><div class="ladrillos"><div class="ladrillo" style="--c:var(--s1)">El dólar oficial sube más que los precios<br><span class="efecto sube">↑ sube</span><small>el peso vale menos de verdad</small></div><div class="ladrillo" style="--c:var(--s1)">El dólar oficial se mueve más de lo habitual<br><span class="efecto sube">↑ sube</span><small>hay nervios en el mercado</small></div><div class="ladrillo" style="--c:var(--s1)">El Banco Central suma reservas<br><span class="efecto baja">↓ baja</span><small>tiene más respaldo para defender el peso</small></div><div class="ladrillo" style="--c:var(--s1)">Sube la tasa en pesos<br><span class="efecto sube">↑ sube</span><small>hay que pagar más para que la gente se quede en pesos</small></div><div class="ladrillo" style="--c:var(--s1)">Se agranda la brecha entre el MEP y el oficial<br><span class="efecto sube">↑ sube</span><small>el dólar libre se despega</small></div><div class="ladrillo" style="--c:var(--s1)">El Banco Central vende más dólar a futuro<br><span class="efecto sube">↑ sube</span><small>pone su cobertura para frenar la corrida</small></div></div>
+  <div class="grupo" style="--c:var(--s2)"><i></i>Dolarización de portafolios</div><div class="ladrillos"><div class="ladrillo" style="--c:var(--s2)">Los futuros anticipan más devaluación<br><span class="efecto sube">↑ sube</span><small>el mercado espera un dólar más caro</small></div><div class="ladrillo" style="--c:var(--s2)">Crecen los contratos de dólar futuro<br><span class="efecto sube">↑ sube</span><small>más gente se cubre</small></div><div class="ladrillo" style="--c:var(--s2)">Crecen los depósitos en dólares<br><span class="efecto baja">↓ baja</span><small>la gente confía y deja sus dólares en el banco</small></div><div class="ladrillo" style="--c:var(--s2)">Los ahorristas compran más dólares que de costumbre<br><span class="efecto sube">↑ sube</span><small>se pasan del peso al dólar</small></div><div class="ladrillo" style="--c:var(--s2)">El Tesoro coloca más dólar linked del que vence<br><span class="efecto sube">↑ sube</span><small>el mercado toma cobertura</small></div></div>
+  <div class="grupo" style="--c:var(--s3)"><i></i>Extranjerización de portafolios</div><div class="ladrillos"><div class="ladrillo" style="--c:var(--s3)">Se agranda la diferencia entre el CCL y el MEP<br><span class="efecto sube">↑ sube</span><small>cuesta más sacar la plata del país</small></div><div class="ladrillo" style="--c:var(--s3)">El CCL se mueve más de lo habitual<br><span class="efecto sube">↑ sube</span><small>hay apuro por salir</small></div><div class="ladrillo" style="--c:var(--s3)">Baja el riesgo país<br><span class="efecto baja">↓ baja</span><small>los inversores confían más en la Argentina</small></div></div>
+  <p style="margin-top:12px">No mira un día suelto: hace el <b>promedio del último mes</b>, para que un día raro no lo vuelva loco. Y cada señal se compara con lo que pasó en los <b>dos años anteriores</b>: si algo se mueve mucho más que de costumbre, pesa más.</p>
+  <h3>Por qué importa ahora</h3>
+  <p>Porque en la Argentina, cuando se acercan las elecciones, la gente corre al dólar. Pasó en 2019, en 2023 y en 2025: en los tres meses previos a las elecciones de octubre, el termómetro estuvo casi siempre por encima de +3. Y 2027 es año de elecciones presidenciales.</p>
+  <p>Hay mil datos sueltos y cada uno dice algo distinto. El Dolarómetro los junta en <b>un solo número, todos los días, con reglas fijas y públicas</b>. Sirve para ver la tormenta mientras se arma, y no cuando ya está encima.</p>
+  <p style="font-size:13px;color:var(--muted)">Los detalles técnicos están en el <a href="#" id="facil-anexo">anexo metodológico</a>.</p>
+</dialog>
 <dialog id="anexo" class="anexo method" aria-labelledby="anexo-t">
   <div class="anexo-head"><h2 id="anexo-t">Anexo metodológico</h2><button class="btn" id="anexo-cerrar" aria-label="Cerrar">Cerrar</button></div>
 
@@ -532,6 +563,22 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   document.getElementById("rev-anexo").addEventListener("click", (e) => { e.preventDefault(); anexo.showModal(); });
   document.getElementById("anexo-cerrar").addEventListener("click", () => anexo.close());
   anexo.addEventListener("click", (e) => { if (e.target === anexo) anexo.close(); });
+
+  // ---- explicado fácil ------------------------------------------------
+  const facil = document.getElementById("facil");
+  document.getElementById("btn-facil").addEventListener("click", () => {
+    const h = DATA && DATA.headline;
+    const tr = (DATA && DATA.config.tramos) || [];
+    document.getElementById("facil-hoy").innerHTML = h && h.indice != null
+      ? `<span>Hoy marca</span><b>${esc(h.indice)}</b><span>${h.status_label.toLowerCase()}</span>` +
+        `<div style="flex-basis:100%"><div class="escala">${tr.map((t) => `<span style="flex:${t.to - t.from};background:var(--dv-${t.key})"></span>`).join("")}</div>` +
+        `<div class="escala-l"><span>−10 · calma</span><span>0 · normal</span><span>+10 · corrida al dólar</span></div></div>`
+      : "";
+    facil.showModal();
+  });
+  document.getElementById("facil-cerrar").addEventListener("click", () => facil.close());
+  document.getElementById("facil-anexo").addEventListener("click", (e) => { e.preventDefault(); facil.close(); anexo.showModal(); });
+  facil.addEventListener("click", (e) => { if (e.target === facil) facil.close(); });
 
   // ---- rango ------------------------------------------------------------
   document.querySelectorAll("#range button").forEach((b) => b.addEventListener("click", () => {
