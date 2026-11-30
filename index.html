@@ -165,6 +165,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .subs-grid .s-v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .subs-grid .s-d { font-size: 12px; font-weight: 600; }
 .hero-fecha { font-size: 12px; color: var(--muted); margin-top: 12px; }
+.hero-revision { font-size: 12px; color: var(--muted); margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
+.hero-revision b { color: var(--ink-2); font-weight: 600; }
+.hero-revision a { color: inherit; }
 /* Ayuda al pasar el cursor */
 .ayuda { position: relative; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--axis);
   color: var(--muted); font-size: 10px; font-weight: 700; font-style: normal; line-height: 1; cursor: help; vertical-align: middle; margin-left: 4px; flex-shrink: 0; }
@@ -269,6 +272,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       </div>
       <div class="subs-grid" id="hero-subs"></div>
       <div class="hero-fecha" id="hero-kv"></div>
+      <p class="hero-revision"><b>Datos sujetos a revisión.</b> Las fuentes corrigen sus datos y el índice se recalcula con toda la historia en cada actualización, así que los valores pasados pueden cambiar. <a href="#" id="rev-anexo">Más en la metodología</a>.</p>
     </div>
     <div class="card" id="g-indice" data-chart="c-idx" data-titulo="Índice de Dolarización (0 a 100)" data-nota="50 es neutral; arriba, presión depreciatoria; abajo, alivio.">
       <div class="card-head">
@@ -421,7 +425,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <p>Las reservas, los depósitos, la tasa y el tipo de cambio real cuentan por su movimiento de los últimos 5 días hábiles; el resto, por su nivel frente a los dos años anteriores. Los pesos salen de componentes principales:</p>
     <div class="table-wrap"><table id="pesos-tbl"><thead><tr><th>Subíndice</th><th>Componente</th><th class="num">Peso en el subíndice</th><th class="num">Peso en el índice</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="pesos-nota"></p>
-    <p><b>Datos sujetos a revisión.</b> Las fuentes oficiales y de mercado corrigen datos con el tiempo, y el índice se recalcula con toda la historia en cada actualización. Por eso los valores pasados pueden cambiar levemente (en general, 1 a 3 puntos). Conviene leer el índice por su tendencia y por su zona (alivio, neutral o presión) más que por sus decimales.</p>
+    <p><b>Datos sujetos a revisión.</b> Las fuentes oficiales y de mercado corrigen datos con el tiempo, y el índice se recalcula con toda la historia en cada actualización. Por eso los valores pasados pueden cambiar: en general, entre 1 y 3 puntos, y más cuando se corrige un error en una fuente o en cómo se lee (por ejemplo, en noviembre de 2026, al incorporar los canjes de letras dólar linked). Conviene leer el índice por su tendencia y por su zona (alivio, neutral o presión) más que por sus decimales.</p>
     <p class="note">Detalle de la metodología en el repositorio del proyecto.</p>
 </dialog>
 <script>
@@ -525,6 +529,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   // ---- anexo metodológico ---------------------------------------------
   const anexo = document.getElementById("anexo");
   document.getElementById("btn-anexo").addEventListener("click", () => anexo.showModal());
+  document.getElementById("rev-anexo").addEventListener("click", (e) => { e.preventDefault(); anexo.showModal(); });
   document.getElementById("anexo-cerrar").addEventListener("click", () => anexo.close());
   anexo.addEventListener("click", (e) => { if (e.target === anexo) anexo.close(); });
 

@@ -4,6 +4,11 @@ Tablero diario de Fundar para seguir la presión cambiaria y la dolarización
 de portafolios en Argentina. Su eje es el **Índice de Dolarización (ID)**, una
 adaptación del *Exchange Market Pressure Index* a la economía bimonetaria
 argentina. Cada semana, las claves de la semana salen también por mail.
+
+> **Datos sujetos a revisión.** Las fuentes oficiales y de mercado corrigen sus
+> datos con el tiempo y el índice se recalcula con toda la historia en cada
+> actualización, así que los valores pasados pueden cambiar (en general, entre 1 y
+> 3 puntos; más cuando se corrige un error en una fuente o en cómo se lee).
 Los módulos de Perú, Uruguay, Brasil, Chile, Colombia y el núcleo comparable
 siguen en el código (el monitor de dolarización financiera usa algunas de sus
 piezas), pero no se muestran en el tablero.
@@ -88,7 +93,8 @@ arma el mail sin enviarlo.
 
 Los datos están sujetos a revisión: las fuentes corrigen valores y el índice se
 recalcula con toda la historia en cada corrida, así que los valores pasados pueden
-cambiar levemente (en general, 1 a 3 puntos).
+cambiar (en general, entre 1 y 3 puntos; más cuando se corrige un error en una
+fuente o en cómo se lee).
 
 El MEP, el CCL, el blue y el riesgo país salen de Ámbito, que fecha cada dato
 por la rueda en que se operó; ArgentinaDatos completa los días que Ámbito no
