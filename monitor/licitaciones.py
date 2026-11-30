@@ -239,7 +239,7 @@ def flujo_mensual(df: pd.DataFrame | None = None) -> pd.DataFrame:
     df = cargar() if df is None else df
     if df.empty:
         return pd.DataFrame(columns=["mes", "dl_colocado", "dl_vencido", "duales_colocado", "duales_vencido",
-                                     "ofrecido", "neto"])
+                                     "ofrecido", "neto", "dl_stock", "duales_stock"])
     dl = flujo_neto(1, df)
     cols = {"dl_colocado": dl["adjudicado"], "dl_vencido": dl["vencido"]}
     if (df["tipo"] == "dual").any():
@@ -249,6 +249,11 @@ def flujo_mensual(df: pd.DataFrame | None = None) -> pd.DataFrame:
     for c in ("duales_colocado", "duales_vencido"):
         if c not in m:
             m[c] = 0.0
+    # Stock en circulación a fin de mes (incluye lo que entró por canjes): el
+    # último valor en circulación que informó Finanzas para cada instrumento.
+    m["dl_stock"] = dl["stock"].resample("MS").last().reindex(m.index).fillna(0.0)
+    m["duales_stock"] = (flujo_neto(1, df, tipo="dual")["stock"].resample("MS").last().reindex(m.index).fillna(0.0)
+                         if (df["tipo"] == "dual").any() else 0.0)
     of = df[df["tipo"].fillna("dl") == "dl"].assign(fecha=lambda x: pd.to_datetime(x["fecha"]))
     m["ofrecido"] = of.groupby(pd.Grouper(key="fecha", freq="MS"))["vno_ofertado_usd"].sum().reindex(m.index, fill_value=0.0)
     m["neto"] = m["dl_colocado"] + m["duales_colocado"] - m["dl_vencido"] - m["duales_vencido"]

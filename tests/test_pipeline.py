@@ -827,6 +827,8 @@ def test_licitaciones_flujo_mensual():
     assert m.loc["2026-01", "dl_colocado"] == 100 and m.loc["2026-01", "ofrecido"] == 150
     assert m.loc["2026-03", "dl_vencido"] == 100 and m.loc["2026-03", "duales_colocado"] == 60
     assert m.loc["2026-03", "neto"] == -40
+    assert m.loc["2026-01", "dl_stock"] == 100 and m.loc["2026-03", "dl_stock"] == 0
+    assert m.loc["2026-03", "duales_stock"] == 500  # en circulación, con canjes
 
 
 def test_anexo_se_busca_si_falta_el_mes_anterior():

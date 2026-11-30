@@ -320,10 +320,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       <p class="note">Millones de USD por mes.</p>
       <div class="chart" id="c-ph" role="img" aria-label="Compras de dólares de personas humanas"></div>
     </div>
-    <div class="card con-tools" id="g-licitaciones" data-chart="c-dl" data-titulo="Licitaciones del Tesoro: ¿da o retira cobertura en dólar linked?" data-nota="Millones de USD de valor nominal por mes. Arriba, lo colocado; abajo, lo que venció; la línea es el neto." data-fuente="Secretaría de Finanzas">
-      <span class="tools"></span>
-      <h2>Licitaciones del Tesoro: ¿da o retira cobertura en dólar linked?</h2>
-      <p class="note">Millones de USD de valor nominal por mes: arriba, lo que colocó el Tesoro en dólar linked y en duales con dólar linked; abajo, lo que venció. La línea es el neto: si está arriba de cero, el mercado tomó más cobertura cambiaria de la que se le venció. Al índice entra el neto de los últimos 30 días. No incluye canjes. Fuente: Secretaría de Finanzas.</p>
+    <div class="card con-tools" id="g-licitaciones" data-chart="c-dl" data-titulo="Licitaciones del Tesoro: cobertura en dólar linked" data-nota="Millones de USD de valor nominal por mes. Arriba, lo colocado; abajo, lo que venció; la línea es el neto." data-fuente="Secretaría de Finanzas">
+      <div class="card-head">
+        <h2>Licitaciones del Tesoro: cobertura en dólar linked</h2>
+        <div class="controls">
+          <div class="seg" id="dl-vista" role="group" aria-label="Qué mostrar">
+            <button data-v="flujos" aria-pressed="true">Flujos</button><button data-v="stock">Stock</button>
+          </div>
+          <span class="tools"></span>
+        </div>
+      </div>
+      <p class="note" id="dl-nota">Millones de USD de valor nominal por mes: arriba, lo que colocó el Tesoro en dólar linked y en duales con dólar linked; abajo, lo que venció. La línea es el neto: si está arriba de cero, el mercado tomó más cobertura cambiaria de la que se le venció. Al índice entra el neto de los últimos 30 días. No incluye canjes. Fuente: Secretaría de Finanzas.</p>
       <div class="kv" id="dl-kv"></div>
       <div class="chart" id="c-dl" role="img" aria-label="Colocaciones, vencimientos y financiamiento neto del Tesoro en dólar linked, por mes"></div>
     </div>
@@ -1054,10 +1061,28 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     });
   }
 
+  const DL_NOTAS = {
+    flujos: "Millones de USD de valor nominal por mes: arriba, lo que colocó el Tesoro en dólar linked y en duales con dólar linked; abajo, lo que venció. La línea es el neto: si está arriba de cero, el mercado tomó más cobertura cambiaria de la que se le venció. Al índice entra el neto de los últimos 30 días. No incluye canjes. Fuente: Secretaría de Finanzas.",
+    stock: "Millones de USD de valor nominal en circulación a fin de mes: cuánta cobertura cambiaria del Tesoro tiene el mercado. Incluye lo que entró por canjes. Es el último valor en circulación que informó Finanzas en cada licitación: los canjes, conversiones o rescates entre licitaciones se ven recién en la siguiente. No incluye obligaciones negociables dólar linked ni futuros. Fuente: Secretaría de Finanzas.",
+  };
+  let dlVista = "flujos";
+  try { dlVista = localStorage.getItem("md-dl-vista") || "flujos"; } catch (e) {}
+  document.querySelectorAll("#dl-vista button").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.v === dlVista));
+    b.addEventListener("click", () => {
+      dlVista = b.dataset.v;
+      document.querySelectorAll("#dl-vista button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      try { localStorage.setItem("md-dl-vista", dlVista); } catch (e) {}
+      if (DATA) renderLicitaciones();
+    });
+  });
+
   function renderLicitaciones() {
     const lic = (DATA.monthly && DATA.monthly.licitaciones_dl) || [];
     const mes = (DATA.monthly && DATA.monthly.licitaciones_mes) || [];
+    document.getElementById("dl-nota").textContent = DL_NOTAS[dlVista];
     if (!mes.length) { document.getElementById("dl-kv").innerHTML = ""; return emptyState("c-dl", "Sin datos de licitaciones todavía."); }
+    if (dlVista === "stock") return renderDlStock(mes);
     const neto30 = (DATA.series.licit_dl && DATA.series.licit_dl.data || []).filter((d) => d[1] != null).pop();
     const u = lic[lic.length - 1];
     const fmtF = (f) => new Date(f + "T12:00:00").toLocaleDateString("es-AR", { day: "numeric", month: "long" });
@@ -1109,6 +1134,49 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         { name: "Neto", type: "line", data: mes.map((r) => r.neto), symbol: "circle", symbolSize: 5, z: 5,
           lineStyle: { color: css("--ink"), width: 1.5 }, itemStyle: { color: css("--ink") } },
       ],
+    });
+  }
+
+  function renderDlStock(mes) {
+    const nombre = (m) => { const [y, mm] = m.split("-"); return new Date(+y, +mm - 1, 15).toLocaleDateString("es-AR", { month: "short", year: "2-digit" }).replace(".", ""); };
+    const tot = (r) => (r.dl_stock || 0) + (r.duales_stock || 0);
+    const u = mes[mes.length - 1];
+    const hace = mes[mes.length - 13];
+    const max = mes.reduce((a, r) => (tot(r) > tot(a) ? r : a), mes[0]);
+    document.getElementById("dl-kv").innerHTML =
+      `<span>En circulación (${nombre(u.mes)})</span><b>USD ${nf(tot(u), 0)} M <small>(${nf(u.dl_stock, 0)} en dólar linked y ${nf(u.duales_stock, 0)} en duales)</small></b>` +
+      (hace ? `<span>Hace un año</span><b>USD ${nf(tot(hace), 0)} M</b>` : "") +
+      `<span>Máximo de la serie</span><b>USD ${nf(tot(max), 0)} M <small>(${nombre(max.mes)})</small></b>`;
+    const c = mount("c-dl");
+    const meses = mes.map((r) => r.mes);
+    const n = rangeDays ? Math.max(24, Math.round(Math.max(rangeDays, 730) / 30.4)) : meses.length;
+    const desde = meses[Math.max(0, meses.length - n)];
+    const area = (k, col) => ({ name: k === "dl_stock" ? "Dólar linked" : "Duales con dólar linked", type: "bar", stack: "s", barCategoryGap: "18%",
+      data: mes.map((r) => r[k] || null), itemStyle: { color: col } });
+    c.setOption({
+      animation: false, textStyle: { fontFamily: css("--font"), color: css("--ink-2") },
+      grid: { left: 8, right: 16, top: 34, bottom: 34, containLabel: true },
+      dataZoom: [
+        { type: "inside", xAxisIndex: 0, filterMode: "filter", startValue: desde },
+        { type: "slider", xAxisIndex: 0, filterMode: "filter", startValue: desde, height: 14, bottom: 4, showDetail: false,
+          borderColor: css("--border"), fillerColor: css("--wash"), backgroundColor: "transparent",
+          dataBackground: { lineStyle: { color: css("--axis") }, areaStyle: { color: css("--wash") } },
+          handleStyle: { color: css("--surface"), borderColor: css("--axis") }, moveHandleStyle: { color: css("--axis") } },
+      ],
+      tooltip: {
+        trigger: "axis", confine: true, backgroundColor: css("--tt-bg"), borderColor: css("--tt-bg"), borderRadius: 8, padding: [8, 10],
+        textStyle: { color: css("--tt-ink"), fontSize: 12 },
+        formatter: (ps) => {
+          const r = mes[ps[0].dataIndex];
+          return `<b>${nombre(r.mes)} (fin de mes)</b><br><b>En circulación: USD ${nf(tot(r), 0)} M</b>` +
+            `<br>Dólar linked: USD ${nf(r.dl_stock || 0, 0)} M<br>Duales: USD ${nf(r.duales_stock || 0, 0)} M`;
+        },
+      },
+      xAxis: { type: "category", data: meses, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--axis") } },
+        axisLabel: { color: css("--muted"), fontSize: 11, hideOverlap: true, formatter: nombre } },
+      yAxis: { type: "value", axisLabel: { color: css("--muted"), fontSize: 11, formatter: (v) => nf(v, 0) }, splitLine: { lineStyle: { color: css("--grid") } } },
+      legend: { top: 0, left: 0, icon: "roundRect", itemWidth: 12, itemHeight: 8, itemGap: 14, textStyle: { color: css("--ink-2"), fontSize: 12 } },
+      series: [area("dl_stock", css("--s1")), area("duales_stock", css("--s3"))],
     });
   }
 
