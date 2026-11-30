@@ -191,6 +191,10 @@ def licitaciones_neto(offline: bool) -> pd.Series:
             licitaciones.actualizar()
         except Exception as exc:  # noqa: BLE001
             log.warning("Licitaciones del Tesoro no disponibles (%s); uso copia guardada", exc)
+        try:
+            licitaciones.actualizar_conversiones()
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Conversiones dólar linked no disponibles (%s); uso copia guardada", exc)
     try:
         return licitaciones.neto_total(config.LICIT_DL_VENTANA)
     except Exception as exc:  # noqa: BLE001
