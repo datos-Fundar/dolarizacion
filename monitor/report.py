@@ -194,10 +194,10 @@ def chart_subindices(indice: pd.Series, subs: list[tuple[str, pd.Series, str]], 
 def _celda_delta(d: float, marca: str = "") -> str:
     if d is None or not np.isfinite(d):
         return "<td class='num muted'>–</td>"
-    if abs(d) < 0.05:
+    if abs(d) < 0.005:
         return "<td class='num muted'>0</td>"
     color = SUBE if d > 0 else BAJA
-    return f"<td class='num' style='color:{color}'>{'▲' if d > 0 else '▼'} {fmt(d, 1, signo=True)}{marca}</td>"
+    return f"<td class='num' style='color:{color}'>{'▲' if d > 0 else '▼'} {fmt(d, 2, signo=True)}{marca}</td>"
 
 
 def _barra(v: float, escala: float) -> str:
@@ -462,7 +462,7 @@ def _pts(x: float) -> str:
 
 
 def _pts1(x: float) -> str:
-    return "0" if abs(x) < 0.05 else fmt(x, 1, signo=True)
+    return "0" if abs(x) < 0.005 else fmt(x, 2, signo=True)
 
 
 def _md_inline(t: str) -> str:
@@ -797,12 +797,12 @@ def construir_html(semana: Semana, p: pd.DataFrame, payload: dict, perfil: dict 
     # --- Piezas editoriales -------------------------------------------------
     d_sem = i1 - i0 if np.isfinite(i0) else np.nan
     tramo_txt = tramo_label.lower()
-    if not np.isfinite(d_sem) or abs(d_sem) < 0.5:
-        titular = f"El índice se mantuvo en {fmt(i1, 0)}: {tramo_txt}"
+    if not np.isfinite(d_sem) or abs(d_sem) < 0.1:
+        titular = f"El índice se mantuvo en {fmt(i1, 1, signo=True)}: {tramo_txt}"
     else:
-        n = abs(round(d_sem))
-        titular = (f"El índice {'subió' if d_sem > 0 else 'bajó'} {n} {'punto' if n == 1 else 'puntos'} "
-                   f"y cerró en {fmt(i1, 0)}: {tramo_txt}")
+        n = fmt(abs(d_sem), 1)
+        titular = (f"El índice {'subió' if d_sem > 0 else 'bajó'} {n} {'punto' if n == '1,0' else 'puntos'} "
+                   f"y cerró en {fmt(i1, 1, signo=True)}: {tramo_txt}")
     subs_ok = [b for b in blocks_cfg if b in sub1 and np.isfinite(sub1[b])]
     if subs_ok:
         b_max = max(subs_ok, key=lambda b: sub1[b]); b_min = min(subs_ok, key=lambda b: sub1[b])
@@ -816,9 +816,9 @@ def construir_html(semana: Semana, p: pd.DataFrame, payload: dict, perfil: dict 
         if not (np.isfinite(v1) and np.isfinite(v0)):
             return ""
         d = v1 - v0
-        if abs(d) < 0.5:
+        if abs(d) < 0.05:
             return "<span class='kd'>sin cambios</span>"
-        return f"<span class='kd' style='color:{SUBE if d > 0 else BAJA}'>{'▲' if d > 0 else '▼'} {fmt(abs(d), 0)} pts</span>"
+        return f"<span class='kd' style='color:{SUBE if d > 0 else BAJA}'>{'▲' if d > 0 else '▼'} {fmt(abs(d), 1)} pts</span>"
 
     kpis = (f"<div class='kpi kpi-main'><div class='kl'>Índice de Dolarización</div>"
             f"<div class='kv1'>{fmt(i1, 1, signo=True)}</div>{_cambio(i1, i0)}"
