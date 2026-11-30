@@ -128,6 +128,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .status-list span.err { color: var(--critical); }
 .method p, .method li { color: var(--ink-2); font-size: 14px; }
 .method code { font-size: 13px; }
+.method .ref-g { margin: 12px 0 4px; }
+.method ul.refs { margin: 0 0 8px; padding-left: 18px; }
+.method ul.refs li { font-size: 13px; line-height: 1.45; margin-bottom: 4px; color: var(--ink-2); }
 .anexo { max-width: 860px; width: calc(100% - 32px); max-height: 85vh; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 20px 24px; }
 .anexo::backdrop { background: rgba(0, 0, 0, 0.35); }
 .anexo-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
@@ -457,6 +460,33 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <div class="table-wrap"><table id="pesos-tbl"><thead><tr><th>Subíndice</th><th>Componente</th><th class="num">Peso en el subíndice</th><th class="num">Peso en el índice</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="pesos-nota"></p>
     <p><b>Datos sujetos a revisión.</b> Las fuentes oficiales y de mercado corrigen datos con el tiempo, y el índice se recalcula con toda la historia en cada actualización. Por eso los valores pasados pueden cambiar: en general, entre 0,2 y 0,6 puntos, y más cuando se corrige un error en una fuente o en cómo se lee (por ejemplo, en noviembre de 2026, al incorporar los canjes de letras dólar linked). Conviene leer el índice por su tendencia y por su zona (alivio, neutral o presión) más que por sus decimales.</p>
+    <h3 style="margin-top:18px">Referencias</h3>
+    <p>El Dolarómetro adapta a la economía bimonetaria argentina el <i>índice de presión cambiaria</i> (<i>exchange market pressure</i>, EMP): la presión sobre una moneda se mide sumando la depreciación con lo que la contiene (la pérdida de reservas y la suba de tasas), cada uno normalizado por su volatilidad. Estos son los trabajos en los que se apoya.</p>
+    <p class="ref-g"><b>Índices de presión cambiaria: origen y definición</b></p><ul class="refs">
+      <li>Girton, L. y Roper, D. (1977). “A Monetary Model of Exchange Market Pressure Applied to the Postwar Canadian Experience”. <i>American Economic Review</i>, 67(4), 537–548.</li>
+      <li>Weymark, D. N. (1995). “Estimating Exchange Market Pressure and the Degree of Exchange Market Intervention for Canada”. <i>Journal of International Economics</i>, 39(3–4), 273–295.</li>
+      <li>Eichengreen, B., Rose, A. K. y Wyplosz, C. (1995). “Exchange Market Mayhem: The Antecedents and Aftermath of Speculative Attacks”. <i>Economic Policy</i>, 10(21), 249–312.</li>
+      <li>Eichengreen, B., Rose, A. K. y Wyplosz, C. (1996). “Contagious Currency Crises: First Tests”. <i>Scandinavian Journal of Economics</i>, 98(4), 463–484.</li>
+      <li>Sachs, J., Tornell, A. y Velasco, A. (1996). “Financial Crises in Emerging Markets: The Lessons from 1995”. <i>Brookings Papers on Economic Activity</i>, 1996(1), 147–215.</li>
+    </ul>
+    <p class="ref-g"><b>Ponderación, medición y comparaciones entre países</b></p><ul class="refs">
+      <li>Pentecost, E. J., Van Hooydonk, C. y Van Poeck, A. (2001). “Measuring and Estimating Exchange Market Pressure in the EU”. <i>Journal of International Money and Finance</i>, 20(3), 401–418. (Pondera los componentes con componentes principales, como el Dolarómetro.)</li>
+      <li>Tanner, E. (2001). “Exchange Market Pressure and Monetary Policy: Asia and Latin America in the 1990s”. <i>IMF Staff Papers</i>, 47(3), 311–333.</li>
+      <li>Klaassen, F. y Jager, H. (2011). “Definition-Consistent Measurement of Exchange Market Pressure”. <i>Journal of International Money and Finance</i>, 30(1), 74–95.</li>
+      <li>Patnaik, I., Felman, J. y Shah, A. (2017). “An Exchange Market Pressure Measure for Cross Country Analysis”. <i>Journal of International Money and Finance</i>, 73, 62–77.</li>
+      <li>Goldberg, L. S. y Krogstrup, S. (2023). “International Capital Flow Pressures and Global Factors”. <i>Journal of International Economics</i>, 146, 103749.</li>
+    </ul>
+    <p class="ref-g"><b>Crisis cambiarias, indicadores de alerta y reservas</b></p><ul class="refs">
+      <li>Kaminsky, G., Lizondo, S. y Reinhart, C. M. (1998). “Leading Indicators of Currency Crises”. <i>IMF Staff Papers</i>, 45(1), 1–48.</li>
+      <li>Kaminsky, G. L. y Reinhart, C. M. (1999). “The Twin Crises: The Causes of Banking and Balance-of-Payments Problems”. <i>American Economic Review</i>, 89(3), 473–500.</li>
+      <li>Calvo, G. A. y Reinhart, C. M. (2002). “Fear of Floating”. <i>Quarterly Journal of Economics</i>, 117(2), 379–408.</li>
+      <li>Aizenman, J. y Hutchison, M. M. (2012). “Exchange Market Pressure and Absorption by International Reserves: Emerging Markets and Fear of Reserve Loss During the 2008–2009 Crisis”. <i>Journal of International Money and Finance</i>, 31(5), 1076–1091.</li>
+      <li>Frankel, J. y Saravelos, G. (2012). “Can Leading Indicators Assess Country Vulnerability? Evidence from the 2008–09 Global Financial Crisis”. <i>Journal of International Economics</i>, 87(2), 216–231.</li>
+    </ul>
+    <p class="ref-g"><b>Dolarización financiera</b></p><ul class="refs">
+      <li>Ize, A. y Levy Yeyati, E. (2003). “Financial Dollarization”. <i>Journal of International Economics</i>, 59(2), 323–347.</li>
+      <li>Levy Yeyati, E. (2006). “Financial Dollarization: Evaluating the Consequences”. <i>Economic Policy</i>, 21(45), 61–118.</li>
+    </ul>
     <p class="note">Detalle de la metodología en el repositorio del proyecto.</p>
 </dialog>
 <script>

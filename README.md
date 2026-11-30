@@ -217,6 +217,40 @@ componentes, suavizado y tramos del índice, y eventos.
 - El índice mide presión relativa a la historia reciente, no niveles de
   equilibrio.
 
+## Referencias
+
+El Dolarómetro adapta a la economía bimonetaria argentina el índice de presión
+cambiaria (*exchange market pressure*, EMP).
+
+**Índices de presión cambiaria: origen y definición**
+
+- Girton, L. y Roper, D. (1977). “A Monetary Model of Exchange Market Pressure Applied to the Postwar Canadian Experience”. *American Economic Review*, 67(4), 537–548.
+- Weymark, D. N. (1995). “Estimating Exchange Market Pressure and the Degree of Exchange Market Intervention for Canada”. *Journal of International Economics*, 39(3–4), 273–295.
+- Eichengreen, B., Rose, A. K. y Wyplosz, C. (1995). “Exchange Market Mayhem: The Antecedents and Aftermath of Speculative Attacks”. *Economic Policy*, 10(21), 249–312.
+- Eichengreen, B., Rose, A. K. y Wyplosz, C. (1996). “Contagious Currency Crises: First Tests”. *Scandinavian Journal of Economics*, 98(4), 463–484.
+- Sachs, J., Tornell, A. y Velasco, A. (1996). “Financial Crises in Emerging Markets: The Lessons from 1995”. *Brookings Papers on Economic Activity*, 1996(1), 147–215.
+
+**Ponderación, medición y comparaciones entre países**
+
+- Pentecost, E. J., Van Hooydonk, C. y Van Poeck, A. (2001). “Measuring and Estimating Exchange Market Pressure in the EU”. *Journal of International Money and Finance*, 20(3), 401–418. (Pondera los componentes con componentes principales, como el Dolarómetro.)
+- Tanner, E. (2001). “Exchange Market Pressure and Monetary Policy: Asia and Latin America in the 1990s”. *IMF Staff Papers*, 47(3), 311–333.
+- Klaassen, F. y Jager, H. (2011). “Definition-Consistent Measurement of Exchange Market Pressure”. *Journal of International Money and Finance*, 30(1), 74–95.
+- Patnaik, I., Felman, J. y Shah, A. (2017). “An Exchange Market Pressure Measure for Cross Country Analysis”. *Journal of International Money and Finance*, 73, 62–77.
+- Goldberg, L. S. y Krogstrup, S. (2023). “International Capital Flow Pressures and Global Factors”. *Journal of International Economics*, 146, 103749.
+
+**Crisis cambiarias, indicadores de alerta y reservas**
+
+- Kaminsky, G., Lizondo, S. y Reinhart, C. M. (1998). “Leading Indicators of Currency Crises”. *IMF Staff Papers*, 45(1), 1–48.
+- Kaminsky, G. L. y Reinhart, C. M. (1999). “The Twin Crises: The Causes of Banking and Balance-of-Payments Problems”. *American Economic Review*, 89(3), 473–500.
+- Calvo, G. A. y Reinhart, C. M. (2002). “Fear of Floating”. *Quarterly Journal of Economics*, 117(2), 379–408.
+- Aizenman, J. y Hutchison, M. M. (2012). “Exchange Market Pressure and Absorption by International Reserves: Emerging Markets and Fear of Reserve Loss During the 2008–2009 Crisis”. *Journal of International Money and Finance*, 31(5), 1076–1091.
+- Frankel, J. y Saravelos, G. (2012). “Can Leading Indicators Assess Country Vulnerability? Evidence from the 2008–09 Global Financial Crisis”. *Journal of International Economics*, 87(2), 216–231.
+
+**Dolarización financiera**
+
+- Ize, A. y Levy Yeyati, E. (2003). “Financial Dollarization”. *Journal of International Economics*, 59(2), 323–347.
+- Levy Yeyati, E. (2006). “Financial Dollarization: Evaluating the Consequences”. *Economic Policy*, 21(45), 61–118.
+
 ## Monitor de Dolarización Financiera
 
 Proyecto aparte, en `financiera/` (tablero) y `monitor/financiera.py`
