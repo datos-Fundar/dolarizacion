@@ -330,7 +330,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
           <span class="tools"></span>
         </div>
       </div>
-      <p class="note" id="dl-nota">Millones de USD de valor nominal por mes: arriba, lo que colocó el Tesoro en dólar linked y en duales con dólar linked; abajo, lo que venció. La línea es el neto: si está arriba de cero, el mercado tomó más cobertura cambiaria de la que se le venció. Al índice entra el neto de los últimos 30 días. No incluye canjes. Fuente: Secretaría de Finanzas.</p>
+      <p class="note" id="dl-nota">Millones de USD de valor nominal por mes: arriba, lo que colocó el Tesoro en dólar linked y en bonos duales, que pagan lo que resulte mayor entre la tasa TAMAR y el dólar linked (las dos barras se suman); abajo, lo que venció. La línea es el neto: si está arriba de cero, el mercado tomó más cobertura cambiaria de la que se le venció. Al índice entra el neto de los últimos 30 días. No incluye canjes. Fuente: Secretaría de Finanzas.</p>
       <div class="kv" id="dl-kv"></div>
       <div class="chart" id="c-dl" role="img" aria-label="Colocaciones, vencimientos y financiamiento neto del Tesoro en dólar linked, por mes"></div>
     </div>
@@ -1062,8 +1062,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   }
 
   const DL_NOTAS = {
-    flujos: "Millones de USD de valor nominal por mes: arriba, lo que colocó el Tesoro en dólar linked y en duales con dólar linked; abajo, lo que venció. La línea es el neto: si está arriba de cero, el mercado tomó más cobertura cambiaria de la que se le venció. Al índice entra el neto de los últimos 30 días. No incluye canjes. Fuente: Secretaría de Finanzas.",
-    stock: "Millones de USD de valor nominal en circulación a fin de mes: cuánta cobertura cambiaria del Tesoro tiene el mercado. Incluye lo que entró por canjes. Es el último valor en circulación que informó Finanzas en cada licitación: los canjes, conversiones o rescates entre licitaciones se ven recién en la siguiente. No incluye obligaciones negociables dólar linked ni futuros. Fuente: Secretaría de Finanzas.",
+    flujos: "Millones de USD de valor nominal por mes: arriba, lo que colocó el Tesoro en dólar linked y en bonos duales, que pagan lo que resulte mayor entre la tasa TAMAR y el dólar linked (las dos barras se suman); abajo, lo que venció. La línea es el neto: si está arriba de cero, el mercado tomó más cobertura cambiaria de la que se le venció. Al índice entra el neto de los últimos 30 días. No incluye canjes. Fuente: Secretaría de Finanzas.",
+    stock: "Millones de USD de valor nominal en circulación a fin de mes: cuánta cobertura cambiaria del Tesoro tiene el mercado, en dólar linked y en bonos duales, que pagan lo que resulte mayor entre la tasa TAMAR y el dólar linked (las dos barras se suman). Incluye lo que entró por canjes. Es el último valor en circulación que informó Finanzas en cada licitación: los canjes, conversiones o rescates entre licitaciones se ven recién en la siguiente. No incluye obligaciones negociables dólar linked ni futuros. Fuente: Secretaría de Finanzas.",
   };
   let dlVista = "flujos";
   try { dlVista = localStorage.getItem("md-dl-vista") || "flujos"; } catch (e) {}
@@ -1129,7 +1129,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       legend: { top: 0, left: 0, right: 0, icon: "roundRect", itemWidth: 12, itemHeight: 8, itemGap: 14, textStyle: { color: css("--ink-2"), fontSize: 12 } },
       series: [
         { name: "Colocado: dólar linked", type: "bar", stack: "f", barMaxWidth: 18, data: pos("dl_colocado"), itemStyle: { color: css("--s1") } },
-        { name: "Colocado: duales", type: "bar", stack: "f", data: pos("duales_colocado"), itemStyle: { color: css("--s3") } },
+        { name: "Colocado: duales (TAMAR o dólar linked)", type: "bar", stack: "f", data: pos("duales_colocado"), itemStyle: { color: css("--s3") } },
         { name: "Vencido", type: "bar", stack: "f", data: mes.map((r) => (r.dl_vencido + r.duales_vencido) ? -(r.dl_vencido + r.duales_vencido) : null), itemStyle: { color: css("--s2") } },
         { name: "Neto", type: "line", data: mes.map((r) => r.neto), symbol: "circle", symbolSize: 5, z: 5,
           lineStyle: { color: css("--ink"), width: 1.5 }, itemStyle: { color: css("--ink") } },
@@ -1151,7 +1151,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const meses = mes.map((r) => r.mes);
     const n = rangeDays ? Math.max(24, Math.round(Math.max(rangeDays, 730) / 30.4)) : meses.length;
     const desde = meses[Math.max(0, meses.length - n)];
-    const area = (k, col) => ({ name: k === "dl_stock" ? "Dólar linked" : "Duales con dólar linked", type: "bar", stack: "s", barCategoryGap: "18%",
+    const area = (k, col) => ({ name: k === "dl_stock" ? "Dólar linked" : "Duales (TAMAR o dólar linked)", type: "bar", stack: "s", barCategoryGap: "18%",
       data: mes.map((r) => r[k] || null), itemStyle: { color: col } });
     c.setOption({
       animation: false, textStyle: { fontFamily: css("--font"), color: css("--ink-2") },
