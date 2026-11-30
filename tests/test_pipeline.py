@@ -827,3 +827,12 @@ def test_licitaciones_flujo_mensual():
     assert m.loc["2026-01", "dl_colocado"] == 100 and m.loc["2026-01", "ofrecido"] == 150
     assert m.loc["2026-03", "dl_vencido"] == 100 and m.loc["2026-03", "duales_colocado"] == 60
     assert m.loc["2026-03", "neto"] == -40
+
+
+def test_anexo_se_busca_si_falta_el_mes_anterior():
+    from datetime import date
+    import pandas as pd
+    from monitor import build
+    c = pd.DataFrame({"fecha": ["2026-08", "2026-09"]})
+    assert build.falta_mes_anterior(c, date(2026, 11, 30))
+    assert not build.falta_mes_anterior(c, date(2026, 10, 15))

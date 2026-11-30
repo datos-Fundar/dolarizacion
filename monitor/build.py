@@ -11,7 +11,7 @@ import argparse
 import json
 import logging
 import math
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -131,6 +131,16 @@ def load_futures(offline: bool) -> pd.DataFrame:
 PH_CACHE = "compras_personas_humanas"
 
 
+def falta_mes_anterior(cached: pd.DataFrame, hoy: date | None = None) -> bool:
+    """El anexo de un mes sale hacia fin del mes siguiente. Mientras falte el
+    mes anterior, se busca todos los días en vez de cada tantos días."""
+    if cached.empty:
+        return True
+    hoy = hoy or datetime.now(timezone.utc).date()
+    anterior = (pd.Period(hoy, "M") - 1).strftime("%Y-%m")
+    return str(cached["fecha"].max()) < anterior
+
+
 def load_compras_personas_humanas(offline: bool) -> pd.DataFrame:
     """Compras de USD de personas humanas (anexo del BCRA)."""
     path = config.SERIES_DIR / f"{PH_CACHE}.csv"
@@ -140,6 +150,7 @@ def load_compras_personas_humanas(offline: bool) -> pd.DataFrame:
     due = (last is None or cached.empty or
            (datetime.now(timezone.utc).date() - datetime.fromisoformat(last).date()).days
            >= config.BCRA_ANEXO_DIAS_ENTRE_DESCARGAS
+           or falta_mes_anterior(cached)
            or not (config.SERIES_DIR / f"{FLUJOS_CACHE}.csv").exists())
     if not offline and due:
         try:
