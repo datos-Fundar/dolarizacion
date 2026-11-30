@@ -258,6 +258,123 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
     return m
 
 
+# ---------------------------------------------------------------------------
+# "El Dolarómetro, explicado fácil": la misma pieza del botón del tablero,
+# maquetada para mail (tablas e estilos en línea).
+# ---------------------------------------------------------------------------
+LADRILLOS = [
+    ("Presión cambiaria", "#1F6B4E", [
+        ("El dólar oficial sube más que los precios", True, "el peso vale menos de verdad"),
+        ("El dólar oficial se mueve más de lo habitual", True, "hay nervios en el mercado"),
+        ("El Banco Central suma reservas", False, "tiene más respaldo para defender el peso"),
+        ("Sube la tasa en pesos", True, "hay que pagar más para que la gente se quede en pesos"),
+        ("Se agranda la brecha entre el MEP y el oficial", True, "el dólar libre se despega"),
+        ("El Banco Central vende más dólar a futuro", True, "pone su cobertura para frenar la corrida")]),
+    ("Dolarización de portafolios", "#E46E6B", [
+        ("Los futuros anticipan más devaluación", True, "el mercado espera un dólar más caro"),
+        ("Crecen los contratos de dólar futuro", True, "más gente se cubre"),
+        ("Crecen los depósitos en dólares", False, "la gente confía y deja sus dólares en el banco"),
+        ("Los ahorristas compran más dólares que de costumbre", True, "se pasan del peso al dólar"),
+        ("El Tesoro coloca más dólar linked del que vence", True, "el mercado toma cobertura")]),
+    ("Extranjerización de portafolios", "#5E97AB", [
+        ("Se agranda la diferencia entre el CCL y el MEP", True, "cuesta más sacar la plata del país"),
+        ("El CCL se mueve más de lo habitual", True, "hay apuro por salir"),
+        ("Baja el riesgo país", False, "los inversores confían más en la Argentina")]),
+]
+TRAMO_COLOR = {"aprec_fuerte": "#1F6B4E", "aprec": "#6ECFA8", "neutral": "#B8B5AC", "deprec": "#ED8688", "deprec_fuerte": "#C4505A"}
+
+
+def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> EmailMessage:
+    d = json.loads((datos or config.OUTPUT_JSON).read_text(encoding="utf-8"))
+    h = d.get("headline") or {}
+    p = f"font-family:{FUENTE};margin:0"
+    txt = f"{p};font-size:13px;line-height:1.6;color:{INK2}"
+    m = EmailMessage()
+    m["Subject"] = "El Dolarómetro, explicado fácil"
+    m["From"] = remitente
+    m["To"] = ", ".join(para)
+
+    hoy = ""
+    if h.get("indice") is not None:
+        barra = "".join(f"<td width='{(min(hi, config.INDICE_MAX) - lo) / 20 * 100:.0f}%' style='background:{TRAMO_COLOR[k]};height:8px;font-size:0;line-height:0'>&nbsp;</td>"
+                        for lo, hi, k, _ in config.INDICE_TRAMOS)
+        fecha = h.get("date", "")
+        hoy = (f"<tr><td style='padding:16px 0 4px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background:#F4F3EE;border-radius:8px'>"
+               f"<tr><td style='padding:12px 14px'><p style='{p};font-size:12px;color:{MUTED}'>Al {html.escape(fecha[8:10] + '/' + fecha[5:7] + '/' + fecha[:4]) if fecha else 'último dato'} marca</p>"
+               f"<p style='{p};font-size:28px;font-weight:700;color:{INK};line-height:1.2'>{_signo(h['indice'])} "
+               f"<span style='font-size:13px;font-weight:400;color:{INK2}'>{html.escape(_tramo(h['indice']).lower())}</span></p>"
+               f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:8px'><tr>{barra}</tr></table>"
+               f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:4px'><tr>"
+               f"<td style='{p};font-size:10px;color:{MUTED}'>−10 · calma</td><td align='center' style='{p};font-size:10px;color:{MUTED}'>0 · normal</td>"
+               f"<td align='right' style='{p};font-size:10px;color:{MUTED}'>+10 · corrida al dólar</td></tr></table></td></tr></table></td></tr>")
+
+    def ladrillo(t, sube, porque, color):
+        ef = (f"<span style='color:#C4505A;font-weight:700'>↑ sube</span>" if sube
+              else f"<span style='color:#2E8A66;font-weight:700'>↓ baja</span>")
+        return (f"<td valign='top' width='50%' style='padding:0 4px 8px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' "
+                f"style='background:#F4F3EE;border-top:4px solid {color};border-radius:4px'><tr><td style='padding:9px 10px 10px'>"
+                f"<p style='{p};font-size:12.5px;line-height:1.35;color:{INK}'>{html.escape(t)}</p>"
+                f"<p style='{p};font-size:11.5px;margin-top:5px'>{ef}</p>"
+                f"<p style='{p};font-size:11px;line-height:1.35;color:{MUTED};margin-top:2px'>{html.escape(porque)}</p></td></tr></table></td>")
+
+    bloques = ""
+    for nombre, color, items in LADRILLOS:
+        filas = ""
+        for i in range(0, len(items), 2):
+            par = items[i:i + 2]
+            celdas = "".join(ladrillo(t, s_, q, color) for t, s_, q in par)
+            if len(par) == 1:
+                celdas += "<td width='50%'></td>"
+            filas += f"<tr>{celdas}</tr>"
+        bloques += (f"<tr><td style='padding:14px 0 6px'><p style='{p};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:{INK2}'>"
+                    f"<span style='display:inline-block;width:9px;height:9px;background:{color};border-radius:2px'></span>&nbsp; {html.escape(nombre)}</p></td></tr>"
+                    f"<tr><td><table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin:0 -4px'>{filas}</table></td></tr>")
+
+    icono_cid = make_msgid(domain="fund.ar")
+    cuerpo = f"""<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#FFFFFF">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF">
+<tr><td align="center" style="background:#000000;padding:14px 12px 10px">
+  <img src="cid:{icono_cid[1:-1]}" alt="Fundar" width="40" style="display:block;border:0;margin:0 auto"></td></tr>
+<tr><td align="center" style="padding:28px 12px 32px">
+<table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%">
+  <tr><td><p style="{p};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:{MUTED}">Dolarómetro · Fundar</p>
+    <h1 style="{p};font-size:21px;font-weight:700;color:{INK};margin-top:6px">El Dolarómetro, explicado fácil</h1></td></tr>
+  <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Qué es</h2>
+    <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de las ganas de pasarse al dólar</b>. Va de −10 a +10. Si da 0, todo está normal. Si sube, cada vez más gente quiere sacarse los pesos de encima. Si baja, hay calma.</p></td></tr>
+  {hoy}
+  <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Cómo funciona: 14 ladrillitos</h2>
+    <p style="{txt};margin-top:6px">Mira 14 señales todos los días. Cada una es un ladrillito que sube el termómetro o lo baja; si pasa lo contrario de lo que dice el ladrillito, empuja para el otro lado. Están agrupadas en tres subíndices:</p></td></tr>
+  {bloques}
+  <tr><td style="padding:10px 0 0"><p style="{txt}">No mira un día suelto: hace el <b style="color:{INK}">promedio del último mes</b>, para que un día raro no lo vuelva loco. Y cada señal se compara con lo que pasó en los <b style="color:{INK}">dos años anteriores</b>: si algo se mueve mucho más que de costumbre, pesa más.</p></td></tr>
+  <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Por qué importa ahora</h2>
+    <p style="{txt};margin-top:6px">Porque en la Argentina, cuando se acercan las elecciones, la gente corre al dólar. Pasó en 2019, en 2023 y en 2025: en los tres meses previos a las elecciones de octubre, el termómetro estuvo casi siempre por encima de +3. Y 2027 es año de elecciones presidenciales.</p>
+    <p style="{txt};margin-top:10px">Hay mil datos sueltos y cada uno dice algo distinto. El Dolarómetro los junta en <b style="color:{INK}">un solo número, todos los días, con reglas fijas y públicas</b>. Sirve para ver la tormenta mientras se arma, y no cuando ya está encima.</p></td></tr>
+  <tr><td align="center" style="padding:26px 0 0">
+    <a href="{TABLERO}" style="display:inline-block;font-family:{FUENTE};font-size:11px;color:{INK};text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:9px 38px;background:#F4F3EE">Ver → Dolarómetro</a></td></tr>
+</table></td></tr>
+<tr><td align="center" style="background:#000000;padding:22px 12px 20px">
+<table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%"><tr>
+  <td valign="top" style="font-family:{FUENTE};font-size:11px;color:#FFFFFF;line-height:1.6"><b>Fundar</b><br><span style="font-size:10px">Buenos Aires, Argentina</span><br>
+    <a href="https://fund.ar" style="color:#FFFFFF;font-size:10px">fund.ar</a></td>
+</tr></table></td></tr>
+</table></body></html>"""
+    plano = ["EL DOLARÓMETRO, EXPLICADO FÁCIL", "",
+             "Es un termómetro de las ganas de pasarse al dólar. Va de −10 a +10. Si da 0, todo está normal. Si sube, cada vez más gente quiere sacarse los pesos de encima. Si baja, hay calma.", ""]
+    if h.get("indice") is not None:
+        plano += [f"Hoy marca {_signo(h['indice'])} ({_tramo(h['indice']).lower()}).", ""]
+    plano += ["CÓMO FUNCIONA: 14 LADRILLITOS", ""]
+    for nombre, _, items in LADRILLOS:
+        plano.append(nombre.upper())
+        plano += [f"- {t}: {'sube' if s_ else 'baja'} ({q})" for t, s_, q in items]
+        plano.append("")
+    plano += [f"Ver el Dolarómetro: {TABLERO}", "", "Fundar · Buenos Aires, Argentina"]
+    m.set_content("\n".join(plano))
+    m.add_alternative(cuerpo, subtype="html")
+    if ICONO.exists():
+        m.get_payload()[1].add_related(ICONO.read_bytes(), maintype="image", subtype="png", cid=icono_cid)
+    return m
+
+
 def enviar(m: EmailMessage, usuario: str, clave: str, host: str = "smtp.gmail.com", puerto: int = 587) -> None:
     with smtplib.SMTP(host, puerto, timeout=60) as s:
         s.starttls(context=ssl.create_default_context())
@@ -294,6 +411,8 @@ def main() -> None:
     ap.add_argument("--semanal", action="store_true",
                     help="envío automático del lunes: no manda si esa semana ya salió a la lista completa")
     ap.add_argument("--contar", action="store_true", help="sólo informa cuántos destinatarios hay (sin mostrarlos)")
+    ap.add_argument("--pieza", choices=["claves", "facil"], default="claves",
+                    help="qué mandar: las claves de la semana (por defecto) o el 'explicado fácil'")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     usuario = os.environ.get("SMTP_USER", "")
@@ -310,7 +429,11 @@ def main() -> None:
     if a.semanal and fecha and ya_enviada(fecha):
         log.info("La semana que cierra el %s ya salió (%s): no se manda de nuevo.", fecha, ya_enviada(fecha))
         return
-    m = armar_mensaje(usuario or "monitor@localhost", para)
+    if a.pieza == "facil":
+        a.semanal = False
+        m = armar_facil(usuario or "monitor@localhost", para)
+    else:
+        m = armar_mensaje(usuario or "monitor@localhost", para)
     if a.dry_run:
         destino = config.ROOT / "reportes" / "ultimo.eml"
         destino.write_bytes(bytes(m))
@@ -320,6 +443,9 @@ def main() -> None:
     if not usuario or not clave:
         raise SystemExit("Faltan SMTP_USER o SMTP_PASSWORD.")
     enviar(m, usuario, clave, os.environ.get("SMTP_HOST", "smtp.gmail.com"), int(os.environ.get("SMTP_PORT", "587")))
+    if a.pieza == "facil":
+        log.info("Explicado fácil enviado a %d destinatarios.", len(para))
+        return
     log.info("Dolarómetro de la semana enviado a %d destinatarios.", len(para))
     if fecha and len(para) >= MINIMO_LISTA:
         registrar_envio(fecha)

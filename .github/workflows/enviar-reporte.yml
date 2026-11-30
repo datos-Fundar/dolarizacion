@@ -8,6 +8,11 @@ on:
       para:
         description: "Destinatarios separados por coma. Vacío = la lista del secreto REPORTE_PARA."
         required: false
+      pieza:
+        description: "Qué mandar"
+        type: choice
+        options: [claves, facil]
+        default: claves
       solo_contar:
         description: "Sólo contar los destinatarios de REPORTE_PARA (no manda nada)"
         type: boolean
@@ -40,13 +45,14 @@ jobs:
           REPORTE_PARA: ${{ secrets.REPORTE_PARA }}
           PARA: ${{ github.event.inputs.para }}
           SOLO_CONTAR: ${{ github.event.inputs.solo_contar }}
+          PIEZA: ${{ github.event.inputs.pieza || 'claves' }}
         run: |
           if [ "$SOLO_CONTAR" = "true" ]; then
             python -m monitor.enviar --contar | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ -n "$PARA" ]; then
-            python -m monitor.enviar --para "$PARA"
+            python -m monitor.enviar --pieza "$PIEZA" --para "$PARA"
           else
-            python -m monitor.enviar
+            python -m monitor.enviar --pieza "$PIEZA"
           fi
 
       - name: Registrar el envío
