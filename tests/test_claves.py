@@ -1,20 +1,20 @@
 from monitor import claves
 
 
-def _semana(i1=47.7, i0=46.9):
+def _semana(i1=-0.46, i0=-0.62):
     return {
         "i1": i1, "i0": i0,
-        "componentes": {"reservas": -2.0, "vol_ccl": 0.8},
+        "componentes": {"reservas": -0.4, "vol_ccl": 0.16},
         "bloques": {
-            "cambiaria": {"label": "Presión cambiaria", "v1": 44, "v0": 43},
-            "dolarizacion": {"label": "Dolarización de portafolios", "v1": 26, "v0": 29},
-            "extranjerizacion": {"label": "Extranjerización de portafolios", "v1": 68, "v0": 65},
+            "cambiaria": {"label": "Presión cambiaria", "v1": -1.2, "v0": -1.4},
+            "dolarizacion": {"label": "Dolarización de portafolios", "v1": -4.8, "v0": -4.2},
+            "extranjerizacion": {"label": "Extranjerización de portafolios", "v1": 3.6, "v0": 3.0},
         },
     }
 
 
 def test_claves_automaticas(tmp_path):
-    c = claves.generar("2026-11-13", _semana(45.0, 48.0), dir_=tmp_path)
+    c = claves.generar("2026-11-13", _semana(-1.0, -0.4), dir_=tmp_path)
     assert c["origen"] == "automatico" and c["semana_txt"] == "9 al 13 de noviembre"
     tit = [i["titular"] for i in c["items"]]
     assert tit[0] == "Se amplía el alivio sobre el peso."

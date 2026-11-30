@@ -354,7 +354,7 @@ def compute_ipd(df: pd.DataFrame, blocks_cfg: dict | None = None,
     n_comp = comps.notna().sum(axis=1).where(ipd.notna())
     indice, sigma = pressure_index(ipd)
     aportes = contributions_points(comps, blocks, pesos, ipd, indice, sigma, blocks_cfg, pesos_bloques)
-    # Cada subíndice en su propia escala 0-100 (mismo método que el índice,
+    # Cada subíndice en su propia escala de -10 a +10 (mismo método que el índice,
     # con el desvío histórico del subíndice).
     indices_bloque = pd.DataFrame({b: pressure_index(blocks[b])[0] for b in blocks.columns}, index=df.index)
     return {
@@ -377,12 +377,12 @@ def compute_ipd(df: pd.DataFrame, blocks_cfg: dict | None = None,
 def contributions_points(comps: pd.DataFrame, blocks: pd.DataFrame, pesos: dict, ipd: pd.Series,
                          indice: pd.Series, sigma: float, blocks_cfg: dict | None = None,
                          pesos_bloques: dict | None = None) -> pd.DataFrame:
-    """Aporte de cada componente al índice 0-100, en puntos respecto de 50.
+    """Aporte de cada componente al índice, en puntos respecto del neutral (0).
 
     Cada día, el IPD es la suma de peso efectivo x z-score de cada componente
     (los pesos se renormalizan cuando falta alguno). Esos aportes se promedian
     con la misma ventana que el índice y se reparte la distancia del índice a
-    50 en proporción: los aportes suman exactamente (índice - 50).
+    0 en proporción: los aportes suman exactamente el índice.
     """
     if comps.empty:
         return comps
@@ -403,9 +403,9 @@ def contributions_points(comps: pd.DataFrame, blocks: pd.DataFrame, pesos: dict,
     n = config.INDICE_SUAVIZADO
     suav = aporte.rolling(n, min_periods=n).mean()
     total = suav.sum(axis=1, min_count=1)
-    gap = indice - 50
+    gap = indice - config.INDICE_NEUTRO
     # Factor puntos por desvío; cerca de 0 se usa la pendiente de la normal en 0.
-    lineal = 100 / math.sqrt(2 * math.pi) / sigma if sigma and np.isfinite(sigma) else np.nan
+    lineal = (config.INDICE_MAX - config.INDICE_MIN) / math.sqrt(2 * math.pi) / sigma if sigma and np.isfinite(sigma) else np.nan
     factor = (gap / total).where(total.abs() > 1e-3, lineal)
     return suav.mul(factor, axis=0).where(indice.notna())
 
@@ -513,14 +513,14 @@ def apply_max_weight_ipd(pesos: dict[str, dict[str, float]], pesos_bloques: dict
 
 
 def pressure_index(ipd: pd.Series) -> tuple[pd.Series, float]:
-    """Lleva el IPD a una escala 0-100 con 50 = neutral (ver config)."""
+    """Lleva el IPD a la escala publicada, de -10 a +10 con 0 = neutral (ver config)."""
     smooth = ipd.rolling(config.INDICE_SUAVIZADO, min_periods=config.INDICE_SUAVIZADO).mean()
     sigma = config.INDICE_SIGMA or float(smooth.std())
     if not np.isfinite(sigma) or sigma <= 0:
         return pd.Series(np.nan, index=ipd.index), np.nan
     z = (smooth / sigma).to_numpy()
     phi = 0.5 * (1 + np.vectorize(math.erf, otypes=[float])(z / math.sqrt(2)))
-    return pd.Series(phi * 100, index=ipd.index).where(smooth.notna()), sigma
+    return pd.Series(config.escala_indice(phi), index=ipd.index).where(smooth.notna()), sigma
 
 
 def status_for(indice: float) -> tuple[str, str]:
@@ -561,7 +561,7 @@ def _ultimo_hasta(s: pd.Series, fecha: pd.Timestamp) -> float:
 def cambio_por_componente(p: pd.DataFrame, fecha: pd.Timestamp, comps: list[str]) -> dict[str, float]:
     """Cuántos puntos aportó cada componente a la variación del índice en la
     semana que termina en `fecha` (contra 7 días antes): la diferencia de su
-    aporte (pts_*). Como los aportes suman índice - 50 cada día, estas
+    aporte (pts_*). Como los aportes suman el índice cada día, estas
     diferencias suman exactamente el cambio del índice.
 
     Un componente mensual sin dato nuevo en la ventana del promedio aporta 0:

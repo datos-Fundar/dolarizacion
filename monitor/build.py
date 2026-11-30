@@ -512,7 +512,7 @@ def _last(s: pd.Series, lag_days: int = 0):
 
 
 def _bloque_meta(b: str, blocks_cfg: dict, ipd: dict) -> dict:
-    """Un subíndice: su serie en desvíos, su propia escala 0-100 y sus puntos
+    """Un subíndice: su serie en desvíos, su propia escala de -10 a +10 y sus puntos
     en el índice (suma de los aportes de sus componentes), hoy y 7 y 30 días antes."""
     cols = [c for c in blocks_cfg[b]["components"] if c in ipd["aportes"]]
     pts = ipd["aportes"][cols].sum(axis=1, min_count=1) if cols else pd.Series(dtype=float)
@@ -587,7 +587,7 @@ def build_payload(panel: pd.DataFrame, ipd: dict, compras: pd.DataFrame,
     # todo el período del promedio (el IPD de hoy, sin promediar, en la misma
     # escala). Es una señal de hacia dónde tira, no un pronóstico.
     sig = ipd["indice_sigma"]
-    v_dia = (_clean(50 * (1 + math.erf(v_ipd / sig / math.sqrt(2))))
+    v_dia = (_clean(config.escala_indice(0.5 * (1 + math.erf(v_ipd / sig / math.sqrt(2)))))
              if v_ipd is not None and sig and np.isfinite(sig) else None)
 
     return {
@@ -603,7 +603,7 @@ def build_payload(panel: pd.DataFrame, ipd: dict, compras: pd.DataFrame,
             "percentile_window": config.IPD_PERCENTILE_WINDOW,
             "indice_suavizado": config.INDICE_SUAVIZADO,
             "indice_sigma": _clean(ipd["indice_sigma"]),
-            "tramos": [{"from": lo, "to": min(hi, 100), "key": k, "label": l}
+            "tramos": [{"from": lo, "to": min(hi, config.INDICE_MAX), "key": k, "label": l}
                        for lo, hi, k, l in config.INDICE_TRAMOS],
         },
         "headline": {
@@ -705,7 +705,7 @@ def run(offline: bool = False) -> dict:
     payload["claves"] = claves_de_la_semana(out_panel, ipd, payload)
     config.OUTPUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     h = payload["headline"]
-    log.info("IPD %s = %s | índice 0-100 = %s (%s)", h["date"], h["ipd"], h["indice"], h["status_label"])
+    log.info("IPD %s = %s | índice = %s (%s)", h["date"], h["ipd"], h["indice"], h["status_label"])
     return payload
 
 

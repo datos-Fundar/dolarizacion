@@ -6,7 +6,7 @@ Son de la última semana cerrada (de lunes a viernes, contra el viernes
 anterior): el tablero cambia todos los días, pero las claves quedan fijas
 hasta el viernes siguiente. Por defecto se escriben solas con los datos
 (cuánto cambió el índice, qué componente lo movió más y qué subíndice está
-más lejos de 50). Si hay un texto editorial en reportes/claves/AAAA-MM-DD.md
+más lejos de 0). Si hay un texto editorial en reportes/claves/AAAA-MM-DD.md
 (la fecha del viernes de la semana, o un día hasta el jueves siguiente), se
 usa ese: cada clave es un párrafo que empieza con el titular en negrita, por
 ejemplo
@@ -25,7 +25,7 @@ from . import config
 
 CLAVES_DIR = config.ROOT / "reportes" / "claves"
 
-# Titulares por subíndice, según esté arriba (presión) o abajo (alivio) de 50.
+# Titulares por subíndice, según esté arriba (presión) o abajo (alivio) de 0.
 SUBINDICE = {
     "cambiaria": ("Sigue la tensión en el mercado de cambios", "El mercado de cambios, sin tensión"),
     "dolarizacion": ("Persiste la demanda de cobertura en dólares", "Baja la demanda de cobertura en dólares"),
@@ -46,6 +46,11 @@ def _puntos(v: float) -> str:
     n = round(abs(v), 1)
     txt = _n(n, 0) if n == int(n) else _n(n, 1)
     return f"{txt} {'punto' if txt == '1' else 'puntos'}"
+
+
+def _esc(v: float) -> str:
+    """Un valor del índice o de un subíndice: con signo y un decimal (+1,9)."""
+    return ("+" if round(v, 1) > 0 else "") + _n(v, 1).replace("-", "−")
 
 
 def _tramo(v: float) -> str:
@@ -141,25 +146,25 @@ def _automaticas(semana: dict) -> list[dict]:
     items = []
     d = None if i0 is None else i1 - i0
     tramo = _tramo(i1)
-    if d is None or abs(d) < 1:
+    if d is None or abs(d) < 0.2:
         tit = "La presión sobre el peso se mantiene estable"
-        baj = f"El índice cerró la semana en {_n(i1, 0)}/100 ({tramo}), casi igual que el viernes anterior."
+        baj = f"El índice cerró la semana en {_esc(i1)} ({tramo}), casi igual que el viernes anterior."
     elif d < 0:
-        tit = "Se modera la presión sobre el peso" if i1 >= 50 else "Se amplía el alivio sobre el peso"
-        baj = f"El índice bajó {_puntos(d)} en la semana y cerró en {_n(i1, 0)}/100 ({tramo})."
+        tit = "Se modera la presión sobre el peso" if i1 >= 0 else "Se amplía el alivio sobre el peso"
+        baj = f"El índice bajó {_puntos(d)} en la semana y cerró en {_esc(i1)} ({tramo})."
     else:
-        tit = "Aumenta la presión sobre el peso" if i1 > 50 else "Se achica el alivio sobre el peso"
-        baj = f"El índice subió {_puntos(d)} en la semana y cerró en {_n(i1, 0)}/100 ({tramo})."
+        tit = "Aumenta la presión sobre el peso" if i1 > 0 else "Se achica el alivio sobre el peso"
+        baj = f"El índice subió {_puntos(d)} en la semana y cerró en {_esc(i1)} ({tramo})."
     items.append({"titular": tit + ".", "bajada": baj})
 
     # Lo que más movió el índice: en la dirección del cambio, si fue claro.
     comps = [(k, v) for k, v in (semana.get("componentes") or {}).items() if v is not None and v == v]
-    if d is not None and abs(d) >= 0.5:
+    if d is not None and abs(d) >= 0.1:
         comps = [(k, v) for k, v in comps if v * d > 0] or comps
     if comps:
         clave, v = max(comps, key=lambda kv: abs(kv[1]))
         textos = APENDICE_AR.get(clave)
-        if textos and abs(v) >= 0.3:
+        if textos and abs(v) >= 0.06:
             frase = textos[1] if v > 0 else textos[2]
             tit, _, resto = frase.partition(":")
             tit = tit.rstrip(".") + "."
@@ -168,22 +173,22 @@ def _automaticas(semana: dict) -> list[dict]:
             mov = f"Fue lo que más movió el índice en la semana: {_puntos(v)} {'a la suba' if v > 0 else 'a la baja'}."
             items.append({"titular": tit, "bajada": (resto + " " if resto else "") + mov})
 
-    # Los subíndices más lejos de 50 (el segundo, sólo si está del otro lado).
+    # Los subíndices más lejos de 0 (el segundo, sólo si está del otro lado).
     bl = [(k, b) for k, b in (semana.get("bloques") or {}).items() if b.get("v1") is not None and b["v1"] == b["v1"] and k in SUBINDICE]
-    bl.sort(key=lambda kb: -abs(kb[1]["v1"] - 50))
+    bl.sort(key=lambda kb: -abs(kb[1]["v1"]))
     elegidos = bl[:1]
     if len(bl) > 1:
-        otro = next(((k, b) for k, b in bl[1:] if (b["v1"] - 50) * (bl[0][1]["v1"] - 50) < 0
-                     and abs(b["v1"] - 50) >= 10), None)
+        otro = next(((k, b) for k, b in bl[1:] if b["v1"] * bl[0][1]["v1"] < 0
+                     and abs(b["v1"]) >= 2), None)
         if otro:
             elegidos.append(otro)
     for k, b in elegidos:
         v1, v0 = b["v1"], b.get("v0")
-        tit = SUBINDICE[k][0 if v1 >= 50 else 1]
-        cambio = ("" if v0 is None or v0 != v0 or abs(v1 - v0) < 0.5
+        tit = SUBINDICE[k][0 if v1 >= 0 else 1]
+        cambio = ("" if v0 is None or v0 != v0 or abs(v1 - v0) < 0.1
                   else f", {_puntos(v1 - v0)} {'más' if v1 > v0 else 'menos'} que la semana anterior")
         items.append({"titular": tit + ".",
-                      "bajada": f"El subíndice de {b['label'].lower()} cerró en {_n(v1, 0)}/100{cambio}.",
+                      "bajada": f"El subíndice de {b['label'].lower()} cerró en {_esc(v1)}{cambio}.",
                       "ayuda": f"Sigue {QUE_MIDE[k]}."})
     return items
 

@@ -23,7 +23,7 @@
   --s1: #1F6B4E; --s2: #ED8688; --s3: #87B2C1; --s4: #C6BF93; --s5: #9695B3; --s6: #B08968;
   --div-neg: #2E8A66; --div-pos: #C4505A; --div-mid: #E2DFD6;
   --good: #3B9E78; --warning: #C6BF93; --serious: #ED8688; --critical: #C4505A;
-  /* Escala divergente del índice 0-100: verde = apreciación, rosa = depreciación */
+  /* Escala divergente del índice (-10 a +10): verde = apreciación, rosa = depreciación */
   --dv-aprec_fuerte: #1F6B4E; --dv-aprec: #6ECFA8; --dv-neutral: #B8B5AC; --dv-deprec: #ED8688; --dv-deprec_fuerte: #C4505A;
   --up-bad: #C4505A; --down-good: #2E8A66;
   --verde: #3B9E78; --verde-3: #6ECFA8; --verde-palido: #D7EBE3;
@@ -260,7 +260,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="hero">
     <div class="card" id="hero">
       <span class="eyebrow"><b>01</b>Los principales indicadores</span>
-      <h2>Índice de Dolarización<span class="ayuda" tabindex="0" data-tip="Resume 14 indicadores en una escala de 0 a 100. 50 es neutral; debajo hay alivio (presión hacia la apreciación del peso) y arriba, presión hacia la depreciación. Un valor de 90 indica tanta presión como el 10% de los días más tensos desde 2003.">?</span></h2>
+      <h2>Índice de Dolarización<span class="ayuda" tabindex="0" data-tip="Resume 14 indicadores en una escala de −10 a +10. 0 es neutral; debajo hay alivio (presión hacia la apreciación del peso) y arriba, presión hacia la depreciación. Un valor de 90 indica tanta presión como el 10% de los días más tensos desde 2003.">?</span></h2>
       <div class="hero-top">
         <div class="hero-num" id="hero-num">–</div>
         <div class="hero-delta" id="hero-delta"></div>
@@ -268,15 +268,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       <span class="pill" id="hero-pill"><span class="dot"></span><span>Cargando…</span></span>
       <div class="gauge" aria-hidden="true">
         <div class="gauge-bar" id="gauge-bar"></div>
-        <div class="gauge-scale"><span>0 · Alivio</span><span>50 · Neutral</span><span>100 · Presión</span></div>
+        <div class="gauge-scale"><span>−10 · Alivio</span><span>0 · Neutral</span><span>+10 · Presión</span></div>
       </div>
       <div class="subs-grid" id="hero-subs"></div>
       <div class="hero-fecha" id="hero-kv"></div>
       <p class="hero-revision"><b>Datos sujetos a revisión.</b> Las fuentes corrigen sus datos y el índice se recalcula con toda la historia en cada actualización, así que los valores pasados pueden cambiar. <a href="#" id="rev-anexo">Más en la metodología</a>.</p>
     </div>
-    <div class="card" id="g-indice" data-chart="c-idx" data-titulo="Índice de Dolarización (0 a 100)" data-nota="50 es neutral; arriba, presión depreciatoria; abajo, alivio.">
+    <div class="card" id="g-indice" data-chart="c-idx" data-titulo="Índice de Dolarización (−10 a +10)" data-nota="0 es neutral; arriba, presión depreciatoria; abajo, alivio.">
       <div class="card-head">
-        <h2>Evolución del índice (0–100)</h2>
+        <h2>Evolución del índice (−10 a +10)</h2>
         <div class="controls">
           <div class="seg" id="idx-freq" role="group" aria-label="Frecuencia del gráfico">
             <button data-f="d" aria-pressed="true">Diario</button><button data-f="w">Semanal</button><button data-f="m">Mensual</button>
@@ -285,7 +285,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         </div>
       </div>
       <p class="note">Las líneas punteadas marcan elecciones y cambios de política cambiaria.</p>
-      <div class="chart tall" id="c-idx" role="img" aria-label="Índice de presión cambiaria 0 a 100"></div>
+      <div class="chart tall" id="c-idx" role="img" aria-label="Índice de presión cambiaria, de −10 a +10"></div>
     </div>
   </section>
 
@@ -297,12 +297,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     </div>
     <p class="note">El dato de cada variable hoy y hace una semana, su variación y su aporte a la variación del índice (rojo, a la suba; verde, a la baja), en puntos: suman el cambio del índice. El aporte del tipo de cambio se mide contra la inflación. Todos los datos son promedios de los últimos <span class="n-prom">20</span> días hábiles, igual que el índice (en reservas y depósitos, de su variación semanal).</p>    <div class="table-wrap"><table id="contrib-tbl" class="contrib"><thead></thead><tbody></tbody></table></div>
   </section>
-  <section class="card con-tools" style="margin-bottom:16px" id="g-subindices" data-chart="c-blocks" data-titulo="Subíndices del Índice de Dolarización (0 a 100)" data-nota="Cada subíndice en su propia escala de 0 a 100.">
+  <section class="card con-tools" style="margin-bottom:16px" id="g-subindices" data-chart="c-blocks" data-titulo="Subíndices del Índice de Dolarización (−10 a +10)" data-nota="Cada subíndice en su propia escala de −10 a +10; 0 es neutral.">
     <span class="tools"></span>
     <span class="eyebrow"><b>03</b>Subíndices</span>
     <h2>Subíndices</h2>
-    <p class="note" id="blocks-note">Cada subíndice en su propia escala de 0 a 100, con el mismo método que el índice.</p>
-    <div class="chart" id="c-blocks" role="img" aria-label="Índice y subíndices en escala 0 a 100"></div>
+    <p class="note" id="blocks-note">Cada subíndice en su propia escala de −10 a +10, con el mismo método que el índice.</p>
+    <div class="chart" id="c-blocks" role="img" aria-label="Índice y subíndices en escala de −10 a +10"></div>
   </section>
 
 
@@ -416,7 +416,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <dialog id="anexo" class="anexo method" aria-labelledby="anexo-t">
   <div class="anexo-head"><h2 id="anexo-t">Anexo metodológico</h2><button class="btn" id="anexo-cerrar" aria-label="Cerrar">Cerrar</button></div>
 
-    <p>El índice mide la presión sobre el peso en una escala de 0 a 100: 50 es neutral, arriba hay presión hacia la depreciación y abajo, alivio. Cada día es el promedio de los últimos <span class="n-prom">20</span> días hábiles. Combina 14 variables en tres subíndices:</p>
+    <p>El índice mide la presión sobre el peso en una escala de −10 a +10: 0 es neutral, arriba hay presión hacia la depreciación y abajo, alivio. Cada día es el promedio de los últimos <span class="n-prom">20</span> días hábiles. Combina 14 variables en tres subíndices:</p>
     <ul>
       <li><b>Presión cambiaria:</b> tipo de cambio real, su volatilidad, reservas, tasa BADLAR, brecha MEP / oficial y futuros vendidos por el BCRA.</li>
       <li><b>Dolarización de portafolios:</b> devaluación implícita y posición abierta en futuros, depósitos en dólares, compras de dólares de personas humanas y financiamiento neto del Tesoro en dólar linked.</li>
@@ -633,19 +633,24 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     return `<span class="${d > 0 ? "up-bad" : "down-good"}">${d > 0 ? "↑" : "↓"} ${nf(Math.abs(d), 1)} ${chico ? "pts" : "puntos"}</span>`;
   }
 
+  // Escala publicada del índice y los subíndices: de -10 a +10, 0 = neutral.
+  const IMIN = -10, IMAX = 10;
+  const posEsc = (v) => Math.max(0, Math.min(100, (v - IMIN) / (IMAX - IMIN) * 100));
+  const esc = (v, dg = 1) => { if (v == null) return "–"; const r = Number(v.toFixed(dg)) === 0 ? 0 : v; return (r > 0 ? "+" : "") + nf(r, dg).replace("-", "−"); };
+
   function renderHero() {
     const h = DATA.headline;
     const st = STATUS[h.status] || STATUS.unknown;
-    document.getElementById("hero-num").textContent = h.indice == null ? "–" : nf(h.indice, 1);
+    document.getElementById("hero-num").textContent = h.indice == null ? "–" : esc(h.indice);
     const dl = deltaSemana(h.indice, h.indice_7d);
     document.getElementById("hero-delta").innerHTML = dl ? `${dl}<small>Respecto de hace una semana</small>` : "";
     document.getElementById("hero-pill").innerHTML =
       `<span class="dot" style="background:${st.color}" aria-hidden="true">${st.icon}</span><span>${h.status_label}</span>`;
     const bar = document.getElementById("gauge-bar");
     bar.innerHTML = (DATA.config.tramos || []).map((tr) =>
-      `<span style="flex:${tr.to - tr.from};background:var(--dv-${tr.key})" title="${tr.label} (${tr.from}–${Math.round(tr.to)})"></span>`).join("") +
+      `<span style="flex:${tr.to - tr.from};background:var(--dv-${tr.key})" title="${tr.label} (${esc(tr.from, 0)} a ${esc(Math.round(tr.to), 0)})"></span>`).join("") +
       `<i class="gauge-mid"></i>` +
-      (h.indice == null ? "" : `<i class="gauge-mark" style="left:${Math.max(0, Math.min(100, h.indice))}%"></i>`);
+      (h.indice == null ? "" : `<i class="gauge-mark" style="left:${posEsc(h.indice)}%"></i>`);
     // Cambio contra el dato anterior (el día hábil previo con dato).
     const xs = (DATA.ipd.indice || []).filter((x) => x[1] != null);
     const ai = xs.length > 1 ? xs[xs.length - 2] : null;
@@ -653,12 +658,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     document.getElementById("hero-kv").textContent = h.date
       ? `Datos al ${fechaLarga(h.date)}.` + (dd == null ? "" : ` Contra el día hábil anterior: ${Math.abs(dd) < 0.05 ? "sin cambios" : (dd > 0 ? "+" : "−") + nf(Math.abs(dd), 1) + " puntos"}.`)
       : "";
-    // Subíndices, cada uno en su escala 0-100, con su cambio en la semana.
+    // Subíndices, cada uno en su escala de -10 a +10, con su cambio en la semana.
     const bl = Object.entries(DATA.ipd.blocks || {}).filter(([, b]) => b.indice_last != null);
     const cols = ["--s1", "--s2", "--s3"];
     document.getElementById("hero-subs").innerHTML = bl.map(([k, b], i) =>
       `<div><div class="s-l"><i class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(${cols[i % 3]})"></i>${b.label}${ayuda(QUE_MIDE[k])}</div>` +
-      `<div class="s-v">${nf(b.indice_last, 1)}</div><div class="s-d">${deltaSemana(b.indice_last, b.indice_7d)}</div></div>`).join("");
+      `<div class="s-v">${esc(b.indice_last)}</div><div class="s-d">${deltaSemana(b.indice_last, b.indice_7d)}</div></div>`).join("");
   }
 
   // ---- capa editorial: las claves de la semana ---------------------------
@@ -754,13 +759,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const fmtFecha = (d) => idxFreq === "m" ? d.slice(0, 7) + " (promedio)" : idxFreq === "w" ? `Semana del ${d}` : d;
     const c = mount("c-idx");
     const o = base();
-    o.yAxis.scale = false; o.yAxis.min = 0; o.yAxis.max = 100; o.yAxis.interval = 25;
+    o.yAxis.scale = false; o.yAxis.min = IMIN; o.yAxis.max = IMAX; o.yAxis.interval = 5;
+    o.yAxis.axisLabel = Object.assign({}, o.yAxis.axisLabel, { formatter: (v) => esc(v, 0) });
     const tramos = DATA.config.tramos || [];
     const tramoDe = (v) => tramos.find((tr) => v >= tr.from && v < tr.to) || tramos[tramos.length - 1];
     o.tooltip.formatter = (ps) => {
       const p = ps[0]; const tr = tramoDe(p.value[1]);
       const fecha = fmtFecha(p.value[0]);
-      return `${fecha}<br><b>${nf(p.value[1], 0)}/100</b><br><span style="color:${css("--muted")}">${tr ? tr.label : ""}</span>`;
+      return `${fecha}<br><b>${esc(p.value[1])}</b><br><span style="color:${css("--muted")}">${tr ? tr.label : ""}</span>`;
     };
     o.visualMap = {
       show: false, type: "piecewise", dimension: 1, seriesIndex: 0,
@@ -770,12 +776,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       markLine: {
         symbol: "none", silent: true,
         lineStyle: { color: css("--axis"), type: "solid", width: 1 },
-        data: [{ yAxis: 50, label: { show: false } }, ...eventos(data[0][0], data[data.length - 1][0])],
+        data: [{ yAxis: 0, label: { show: false } }, ...eventos(data[0][0], data[data.length - 1][0])],
       },
       markArea: {
         silent: true,
         data: tramos.filter((tr) => tr.key !== "neutral").map((tr) => [
-          { yAxis: tr.from, itemStyle: { color: css(`--dv-${tr.key}`), opacity: 0.07 } }, { yAxis: Math.min(tr.to, 100) }]),
+          { yAxis: tr.from, itemStyle: { color: css(`--dv-${tr.key}`), opacity: 0.07 } }, { yAxis: Math.min(tr.to, IMAX) }]),
       },
     });
     // Sin color fijo: lo pone el visualMap según el tramo. Sin muestreo: cada
@@ -799,25 +805,26 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     if (!keys.length) return emptyState("c-blocks", "Sin datos.");
     const c = mount("c-blocks");
     const o = base();
-    o.yAxis.scale = false; o.yAxis.min = 0; o.yAxis.max = 100; o.yAxis.interval = 25;
+    o.yAxis.scale = false; o.yAxis.min = IMIN; o.yAxis.max = IMAX; o.yAxis.interval = 5;
+    o.yAxis.axisLabel = Object.assign({}, o.yAxis.axisLabel, { formatter: (v) => esc(v, 0) });
     o.grid.top = 36;
-    o.tooltip.valueFormatter = (v) => v == null ? "–" : nf(v, 0);
+    o.tooltip.valueFormatter = (v) => v == null ? "–" : esc(v);
     o.legend = { top: 0, left: 0, icon: "roundRect", itemWidth: 12, itemHeight: 3, textStyle: { color: css("--ink-2"), fontSize: 12 } };
     o.grid.top = 44;
     const cols = [css("--s1"), css("--s2"), css("--s3")];
     const tramos = DATA.config.tramos || [];
     o.series = keys.map((k, i) => lineSeries(DATA.ipd.blocks[k].label, cut(DATA.ipd.blocks[k].indice), cols[i % cols.length],
       Object.assign({ lineStyle: { width: 1.5, color: cols[i % cols.length] }, emphasis: { focus: "series" } }, i ? {} : {
-        markLine: { symbol: "none", silent: true, lineStyle: { color: css("--axis"), type: "solid", width: 1 }, data: [{ yAxis: 50, label: { show: false } }, ...(() => {
+        markLine: { symbol: "none", silent: true, lineStyle: { color: css("--axis"), type: "solid", width: 1 }, data: [{ yAxis: 0, label: { show: false } }, ...(() => {
           const d = cut(DATA.ipd.blocks[k].indice); return d.length ? eventos(d[0][0], d[d.length - 1][0]) : []; })()] },
         markArea: { silent: true, data: tramos.filter((tr) => tr.key !== "neutral").map((tr) => [
-          { yAxis: tr.from, itemStyle: { color: css(`--dv-${tr.key}`), opacity: 0.07 } }, { yAxis: Math.min(tr.to, 100) }]) },
+          { yAxis: tr.from, itemStyle: { color: css(`--dv-${tr.key}`), opacity: 0.07 } }, { yAxis: Math.min(tr.to, IMAX) }]) },
       })));
     c.setOption(o);
   }
 
   // Aporte de cada subíndice y componente hoy y su cambio en 7 o 30 días, en
-  // puntos del índice: los aportes suman la distancia a 50 y los cambios, el
+  // puntos del índice: los aportes suman el índice (la distancia al 0) y los cambios, el
   // cambio del índice.
   function renderContrib() {
     const comps = DATA.ipd.components.filter((x) => x.puntos != null);
@@ -907,11 +914,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       if (!cs.length) return;
       const cb = cs.reduce((t, x) => t + (x.cambio_semana || 0), 0);
       const s0 = asof(b.indice || [], dHace7), s1 = b.indice_last;
-      filas.push(`<tr class="sub"><td>${b.label}${ayuda(QUE_MIDE[bk])}</td><td class="num muted">${s0 != null ? nf(s0, 0) + "/100" : ""}</td><td class="num">${s1 != null ? nf(s1, 0) + "/100" : ""}</td><td class="num">${s0 != null && s1 != null ? sg(s1 - s0, 0) + " pts" : ""}</td>${aporte(cb, true)}</tr>`);
+      filas.push(`<tr class="sub"><td>${b.label}${ayuda(QUE_MIDE[bk])}</td><td class="num muted">${s0 != null ? esc(s0) : ""}</td><td class="num">${s1 != null ? esc(s1) : ""}</td><td class="num">${s0 != null && s1 != null ? sg(s1 - s0, 1) + " pts" : ""}</td>${aporte(cb, true)}</tr>`);
       cs.forEach((x) => filas.push(`<tr title="Dato al ${x.last_date}"><td class="comp">${nombre(x.key, x.label)}${ayuda(x.ayuda || AYUDA[ALIAS[x.key] || x.key])}</td>${fila(x.key).replace("sin dato nuevo</span>", x.cambio_semana != null && Math.abs(x.cambio_semana) >= 0.05 ? "sin dato nuevo (entra de a poco)</span>" : "sin dato nuevo</span>")}${aporte(x.cambio_semana)}</tr>`));
     });
     const di = h.indice_7d == null ? null : h.indice - h.indice_7d;
-    filas.push(`<tr class="tot"><td>Índice</td><td class="num muted">${h.indice_7d == null ? "–" : nf(h.indice_7d, 0) + "/100"}</td><td class="num">${nf(h.indice, 0)}/100</td><td class="num">${di == null ? "" : sg(di, 1) + " pts"}</td>${di == null ? "<td></td>" : aporte(di, true)}</tr>`);
+    filas.push(`<tr class="tot"><td>Índice</td><td class="num muted">${h.indice_7d == null ? "–" : esc(h.indice_7d)}</td><td class="num">${esc(h.indice)}</td><td class="num">${di == null ? "" : sg(di, 1) + " pts"}</td>${di == null ? "<td></td>" : aporte(di, true)}</tr>`);
     tbl.querySelector("tbody").innerHTML = filas.join("");
   }
 
@@ -1366,8 +1373,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     y += 74; ctx.fillStyle = MARCA.ink; ctx.font = `italic 700 62px ${MARCA.f}`;
     ctx.fillText("El dólar, bajo la lupa", M, y);
     // El índice, con su barra.
-    y += 124; ctx.font = `700 92px ${MARCA.f}`; ctx.fillText(nf(h.indice, 1), M, y);
-    const wn = ctx.measureText(nf(h.indice, 1)).width;
+    y += 124; ctx.font = `700 92px ${MARCA.f}`; ctx.fillText(esc(h.indice), M, y);
+    const wn = ctx.measureText(esc(h.indice)).width;
     ctx.font = `700 28px ${MARCA.f}`;
     const d = h.indice_7d == null ? null : h.indice - h.indice_7d;
     ctx.fillStyle = d == null || Math.abs(d) < 0.05 ? MARCA.ink2 : d > 0 ? "#C4505A" : "#2E8A66";
@@ -1377,13 +1384,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     y += 36;
     const tramos = DATA.config.tramos || []; let x = M;
     const colT = { aprec_fuerte: "#1F6B4E", aprec: "#6ECFA8", neutral: "#B8B5AC", deprec: "#ED8688", deprec_fuerte: "#C4505A" };
-    tramos.forEach((tr) => { const w = ancho * (Math.min(tr.to, 100) - tr.from) / 100; ctx.fillStyle = colT[tr.key] || "#B8B5AC"; ctx.fillRect(x, y, w - 3, 16); x += w; });
-    const xm = M + ancho * Math.max(0, Math.min(100, h.indice)) / 100;
+    tramos.forEach((tr) => { const w = ancho * (Math.min(tr.to, IMAX) - tr.from) / (IMAX - IMIN); ctx.fillStyle = colT[tr.key] || "#B8B5AC"; ctx.fillRect(x, y, w - 3, 16); x += w; });
+    const xm = M + ancho * posEsc(h.indice) / 100;
     ctx.fillStyle = MARCA.page; ctx.beginPath(); ctx.arc(xm, y + 8, 19, 0, 7); ctx.fill();
     ctx.fillStyle = MARCA.ink; ctx.beginPath(); ctx.arc(xm, y + 8, 15, 0, 7); ctx.fill();
     ctx.fillStyle = MARCA.muted; ctx.font = `400 20px ${MARCA.f}`;
-    ctx.fillText("0 · Alivio", M, y + 48); ctx.textAlign = "center"; ctx.fillText("50 · Neutral", M + ancho / 2, y + 48);
-    ctx.textAlign = "right"; ctx.fillText("100 · Presión", W - M, y + 48); ctx.textAlign = "left";
+    ctx.fillText("−10 · Alivio", M, y + 48); ctx.textAlign = "center"; ctx.fillText("0 · Neutral", M + ancho / 2, y + 48);
+    ctx.textAlign = "right"; ctx.fillText("+10 · Presión", W - M, y + 48); ctx.textAlign = "left";
     y += 100;
     bloques.forEach((bq) => {
       ctx.fillStyle = MARCA.ink; ctx.fillRect(M, y, ancho, 3); y += 26 + 36;
@@ -1406,8 +1413,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   const celda = (v) => v == null ? "" : typeof v === "number" ? String(+v.toFixed(6)) : /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
   const aCSV = (filas) => "\ufeff" + filas.map((f) => f.map(celda).join(",")).join("\n") + "\n";
   function csvTodo() {
-    const cols = [["Índice de Dolarización (0-100)", DATA.ipd.indice || []]];
-    Object.values(DATA.ipd.blocks).forEach((b) => cols.push([`Subíndice ${b.label} (0-100)`, b.indice || []]));
+    const cols = [["Índice de Dolarización (-10 a +10)", DATA.ipd.indice || []]];
+    Object.values(DATA.ipd.blocks).forEach((b) => cols.push([`Subíndice ${b.label} (-10 a +10)`, b.indice || []]));
     Object.entries(DATA.series).forEach(([k, se]) => { if (k !== "ipd" && se.data) cols.push([`${nombre(k, se.label)} (${se.unit})`, se.data]); });
     // Mensuales: en el último día del mes. Licitaciones: en su fecha.
     const finDeMes = (m) => { const t = new Date(m + "-01T12:00:00Z"); t.setUTCMonth(t.getUTCMonth() + 1); t.setUTCDate(0); return t.toISOString().slice(0, 10); };

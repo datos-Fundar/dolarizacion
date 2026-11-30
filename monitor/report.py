@@ -148,10 +148,10 @@ def _tramo_de(v: float) -> str:
 def _bandas(ax):
     for lo, hi, key, _ in config.INDICE_TRAMOS:
         if key != "neutral":
-            ax.axhspan(lo, min(hi, 100), color=TRAMO_COLOR[key], alpha=0.08, lw=0, zorder=0)
-    ax.axhline(50, color=AXIS, lw=0.8, zorder=1)
-    ax.set_ylim(0, 100)
-    ax.set_yticks([0, 25, 50, 75, 100])
+            ax.axhspan(lo, min(hi, config.INDICE_MAX), color=TRAMO_COLOR[key], alpha=0.08, lw=0, zorder=0)
+    ax.axhline(config.INDICE_NEUTRO, color=AXIS, lw=0.8, zorder=1)
+    ax.set_ylim(config.INDICE_MIN, config.INDICE_MAX)
+    ax.set_yticks([-10, -5, 0, 5, 10])
 
 
 def _linea_tramos(ax, s: pd.Series, lw=1.8):
@@ -176,16 +176,16 @@ def chart_indice_anual(indice: pd.Series, semana: Semana) -> str:
 
 
 def chart_subindices(indice: pd.Series, subs: list[tuple[str, pd.Series, str]], semana: Semana) -> str:
-    """Índice y subíndices (cada uno en su escala 0-100), últimos 18 meses."""
+    """Índice y subíndices (cada uno en su escala de -10 a +10), últimos 18 meses."""
     desde = semana.viernes - pd.DateOffset(months=18)
     fig, ax = plt.subplots(figsize=(7.2, 3.35))
     _bandas(ax)
     for nombre, s, color in subs:
         s = s[(s.index >= desde) & (s.index <= semana.viernes)].dropna()
         ax.plot(s.index, s.values, color=color, lw=1.3, label=nombre)
-    ax.axhline(50, color=AXIS, lw=0.8)
+    ax.axhline(config.INDICE_NEUTRO, color=AXIS, lw=0.8)
     ax.axvspan(semana.lunes, semana.viernes, color=GRID, alpha=0.6, lw=0)
-    ax.set_ylim(0, 100); ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_ylim(config.INDICE_MIN, config.INDICE_MAX); ax.set_yticks([-10, -5, 0, 5, 10])
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%y"))
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, fontsize=7.5, frameon=False, handlelength=1.6, borderaxespad=0.3)
     return _svg(fig)
@@ -281,8 +281,8 @@ def tabla_aportes(blocks_cfg: dict, meta: dict, dpts: dict, sub1: dict, sub0: di
         if not cols:
             continue
         s1, s0 = sub1.get(bkey, np.nan), sub0.get(bkey, np.nan)
-        filas.append(f"<tr class='sub'><td>{html.escape(b['label'])}</td><td class='num muted'>{fmt(s0, 0)}/100</td>"
-                     f"<td class='num'>{fmt(s1, 0)}/100</td><td class='num'>{fmt(s1 - s0, 0, signo=True)} pts</td>"
+        filas.append(f"<tr class='sub'><td>{html.escape(b['label'])}</td><td class='num muted'>{fmt(s0, 1, signo=True)}</td>"
+                     f"<td class='num'>{fmt(s1, 1, signo=True)}</td><td class='num'>{fmt(s1 - s0, 1, signo=True)} pts</td>"
                      f"{_celda_aporte(suma(cols), True)}</tr>")
         for c in sorted(cols, key=lambda c: -(meta.get(c, {}).get("weight") or 0)):
             vk = _var_comp(perfil, c)
@@ -303,8 +303,8 @@ def tabla_aportes(blocks_cfg: dict, meta: dict, dpts: dict, sub1: dict, sub0: di
             filas.append(f"<tr><td class='comp'>{html.escape(b['components'][c]['label'])}</td>"
                          f"<td class='num muted'>{dato0}</td><td class='num'>{dato1}</td>"
                          f"<td class='num'>{var}</td>{_celda_aporte(dpts[c])}</tr>")
-    filas.append(f"<tr class='tot'><td>Índice</td><td class='num muted'>{fmt(i0, 0)}/100</td>"
-                 f"<td class='num'>{fmt(i1, 0)}/100</td><td class='num'>{fmt(i1 - i0, 1, signo=True)} pts</td>"
+    filas.append(f"<tr class='tot'><td>Índice</td><td class='num muted'>{fmt(i0, 1, signo=True)}</td>"
+                 f"<td class='num'>{fmt(i1, 1, signo=True)}</td><td class='num'>{fmt(i1 - i0, 1, signo=True)} pts</td>"
                  f"{_celda_aporte(i1 - i0, True)}</tr>")
     cab = ("<thead><tr><th>Subíndice y componente</th>"
            "<th class='num'>Dato semana anterior</th><th class='num'>Dato esta semana</th><th class='num'>Variación</th>"
@@ -505,7 +505,7 @@ def _corto(label: str) -> str:
 
 
 def resumen(indice, semana, dpts: dict, perfil: dict | None = None) -> list[str]:
-    """Resumen en palabras: dónde quedó el índice respecto de 50, cuánto cambió
+    """Resumen en palabras: dónde quedó el índice respecto de 0 (neutral), cuánto cambió
     frente al viernes anterior, sus principales aportes a la suba y a la baja
     y el aporte de cada subíndice (los aportes suman el cambio del índice)."""
     perfil = perfil or PERFIL_AR
@@ -517,12 +517,12 @@ def resumen(indice, semana, dpts: dict, perfil: dict | None = None) -> list[str]
     puntos = []
     if not np.isfinite(i1):
         return puntos
-    dist = i1 - 50
-    if abs(dist) < 0.5:
-        donde = "en 50, el punto neutral"
+    dist = i1
+    if abs(dist) < 0.1:
+        donde = "en 0, el punto neutral"
     else:
-        donde = f"{fmt(abs(dist), 0)} {'punto' if round(abs(dist)) == 1 else 'puntos'} {'por encima' if dist > 0 else 'por debajo'} de 50"
-    puntos.append(f"El índice cerró la semana en <b>{fmt(i1, 0)}/100</b> ({tramo}): {donde}.")
+        donde = f"{'por encima' if dist > 0 else 'por debajo'} del neutral (0)"
+    puntos.append(f"El índice cerró la semana en <b>{fmt(i1, 1, signo=True)}</b> ({tramo}): {donde}.")
     if not np.isfinite(i0):
         return puntos
     d = i1 - i0
@@ -749,7 +749,7 @@ def construir_html(semana: Semana, p: pd.DataFrame, payload: dict, perfil: dict 
                 for b in blocks_cfg}
     subs_hero = "".join(
         f"<span><i style='background:{colores_sub[b]}'></i>{html.escape(blocks_cfg[b]['label'])}</span>"
-        f"<b>{fmt(sub1[b], 0)}/100 <small>({_pts1(sub_pts.get(b, np.nan))} pts)</small></b>"
+        f"<b>{fmt(sub1[b], 1, signo=True)} <small>({_pts1(sub_pts.get(b, np.nan))} pts)</small></b>"
         for b in blocks_cfg if b in sub1 and np.isfinite(sub1[b]))
     sub_svg = chart_subindices(indice, [(blocks_cfg[b]["label"], p[f"indice_bloque_{b}"], colores_sub[b]) for b in sub1], semana) if sub1 else ""
 
@@ -788,10 +788,10 @@ def construir_html(semana: Semana, p: pd.DataFrame, payload: dict, perfil: dict 
     puntos = resumen(indice, semana, dpts, perfil)
     texto_semana = racconto(semana.viernes)
 
-    gauge = "".join(f"<span style='flex:{min(hi, 100) - lo};background:{TRAMO_COLOR[k]}'></span>"
+    gauge = "".join(f"<span style='flex:{min(hi, config.INDICE_MAX) - lo};background:{TRAMO_COLOR[k]}'></span>"
                     for lo, hi, k, _ in config.INDICE_TRAMOS)
-    gauge += f"<i style='left:{max(0, min(100, i1)):.1f}%'></i>"
-    leyenda = "".join(f"<span style='--c:{TRAMO_COLOR[k]}'>{html.escape(l)} ({lo}–{int(min(hi, 100))})</span>"
+    gauge += f"<i style='left:{max(0, min(100, (i1 - config.INDICE_MIN) / (config.INDICE_MAX - config.INDICE_MIN) * 100)):.1f}%'></i>"
+    leyenda = "".join(f"<span style='--c:{TRAMO_COLOR[k]}'>{html.escape(l)} ({lo:+g} a {min(hi, config.INDICE_MAX):+g})</span>"
                       for lo, hi, k, l in config.INDICE_TRAMOS)
 
     # --- Piezas editoriales -------------------------------------------------
@@ -806,8 +806,8 @@ def construir_html(semana: Semana, p: pd.DataFrame, payload: dict, perfil: dict 
     subs_ok = [b for b in blocks_cfg if b in sub1 and np.isfinite(sub1[b])]
     if subs_ok:
         b_max = max(subs_ok, key=lambda b: sub1[b]); b_min = min(subs_ok, key=lambda b: sub1[b])
-        bajada = (f"{blocks_cfg[b_max]['label']} es el subíndice con más presión ({fmt(sub1[b_max], 0)}/100); "
-                  f"{_minus(blocks_cfg[b_min]['label'])}, el de menos ({fmt(sub1[b_min], 0)}/100).")
+        bajada = (f"{blocks_cfg[b_max]['label']} es el subíndice con más presión ({fmt(sub1[b_max], 1, signo=True)}); "
+                  f"{_minus(blocks_cfg[b_min]['label'])}, el de menos ({fmt(sub1[b_min], 1, signo=True)}).")
     else:
         b_max = b_min = None
         bajada = ""
@@ -821,11 +821,11 @@ def construir_html(semana: Semana, p: pd.DataFrame, payload: dict, perfil: dict 
         return f"<span class='kd' style='color:{SUBE if d > 0 else BAJA}'>{'▲' if d > 0 else '▼'} {fmt(abs(d), 0)} pts</span>"
 
     kpis = (f"<div class='kpi kpi-main'><div class='kl'>Índice de Dolarización</div>"
-            f"<div class='kv1'>{fmt(i1, 0)}<small>/100</small></div>{_cambio(i1, i0)}"
+            f"<div class='kv1'>{fmt(i1, 1, signo=True)}</div>{_cambio(i1, i0)}"
             f"<div class='kt' style='background:{TRAMO_COLOR.get(tramo_key, MUTED)}'>{html.escape(tramo_label)}</div></div>")
     kpis += "".join(
         f"<div class='kpi'><div class='kl'><i style='background:{colores_sub[b]}'></i>{html.escape(blocks_cfg[b]['label'])}</div>"
-        f"<div class='kv1'>{fmt(sub1[b], 0)}<small>/100</small></div>{_cambio(sub1[b], sub0.get(b, np.nan))}</div>"
+        f"<div class='kv1'>{fmt(sub1[b], 1, signo=True)}</div>{_cambio(sub1[b], sub0.get(b, np.nan))}</div>"
         for b in subs_ok)
 
     pc = {k: v for k, v in dpts.items() if np.isfinite(v)}
@@ -838,7 +838,7 @@ def construir_html(semana: Semana, p: pd.DataFrame, payload: dict, perfil: dict 
                        f"<b style='color:{SUBE if signo > 0 else BAJA}'>{_pts1(pc[k])}</b></li>" for k in comps)
 
     _, i_anio = _hasta(indice, semana.viernes - pd.DateOffset(years=1))
-    titulo_ind = (f"El índice está {'por encima' if i1 > 50 else 'por debajo'} de 50"
+    titulo_ind = (f"El índice está {'por encima' if i1 > 0 else 'por debajo'} de 0"
                   + (f"; hace un año estaba en {fmt(i_anio, 0)}" if np.isfinite(i_anio) else ""))
     titulo_sub = (f"{blocks_cfg[b_max]['label']} es el subíndice más alto"
                   if b_max else "Subíndices")
@@ -871,7 +871,7 @@ def construir_html(semana: Semana, p: pd.DataFrame, payload: dict, perfil: dict 
 <p class="bajada">{html.escape(bajada)}</p>
 <div class="kpis">{kpis}</div>
 <div class="gauge-ed"><div class="gauge">{gauge}</div>
-  <div class="scale"><span>0 · apreciación</span><span>50 · neutral</span><span>depreciación · 100</span></div></div>
+  <div class="scale"><span>−10 · apreciación</span><span>0 · neutral</span><span>depreciación · +10</span></div></div>
 <div class="cols">
   <div class="col-texto">
     <p class="kicker">La semana</p>
@@ -905,13 +905,13 @@ def construir_html(semana: Semana, p: pd.DataFrame, payload: dict, perfil: dict 
 <p class="rotulo"><b>03</b>Evolución</p>
 <figure class="fig">
   <figcaption class="fig-t">{html.escape(titulo_ind)}</figcaption>
-  <p class="fig-s">Índice de Dolarización, últimos 18 meses (0 a 100; 50 = neutral). <a href="{DASHBOARD_URL}{perfil["query"]}">Versión interactiva</a></p>
+  <p class="fig-s">Índice de Dolarización, últimos 18 meses (de −10 a +10; 0 = neutral). <a href="{DASHBOARD_URL}{perfil["query"]}">Versión interactiva</a></p>
   <div class="chart">{chart_indice_anual(indice, semana)}</div>
   <div class="legend">{leyenda}</div>
 </figure>
 {f'''<figure class="fig">
   <figcaption class="fig-t">{html.escape(titulo_sub)}</figcaption>
-  <p class="fig-s">Subíndices, cada uno en su propia escala de 0 a 100, con el mismo método que el índice.</p>
+  <p class="fig-s">Subíndices, cada uno en su propia escala de −10 a +10, con el mismo método que el índice.</p>
   <div class="chart">{sub_svg}</div>
 </figure>''' if sub_svg else ""}
 <p class="pie">Fuente: elaboración propia con datos de BCRA, ArgentinaDatos, A3 Mercados y Secretaría de Finanzas. La franja sombreada marca la semana del reporte.</p>
@@ -937,7 +937,7 @@ def construir_html(semana: Semana, p: pd.DataFrame, payload: dict, perfil: dict 
   <h2>Metodología</h2>
   {perfil["metodo"](pca_txt, pesos_b) if perfil["codigo"] == "ar" else perfil["metodo"](pca_txt)}
   <table><thead><tr><th>Subíndice</th><th>Componente</th><th class="num">Peso en el subíndice</th><th class="num">Peso en el índice</th></tr></thead><tbody>{comp_rows}</tbody></table>
-  <p>El promedio ponderado de cada día se promedia con los {config.INDICE_SUAVIZADO - 1} días hábiles anteriores ({config.INDICE_SUAVIZADO} días) y se lleva a una escala de 0 a 100 con la normal acumulada. 50 es neutral; debajo hay presión apreciatoria (alivio) y arriba, presión depreciatoria. Un valor de 90 indica una presión tan alta como la del 10% de los días más tensos desde 2003. Los aportes en puntos reparten la distancia del índice a 50 entre los componentes, así que suman exactamente esa distancia. Si falta un componente, su peso se reparte entre los demás de su subíndice. Cada subíndice también se lleva a su propia escala de 0 a 100 con el mismo método, para leerlo solo; en puntos del índice, los tres subíndices suman la distancia del índice a 50.{perfil["metodo_extra"]}</p>
+  <p>El promedio ponderado de cada día se promedia con los {config.INDICE_SUAVIZADO - 1} días hábiles anteriores ({config.INDICE_SUAVIZADO} días) y se lleva a una escala de −10 a +10 con la normal acumulada. 0 es neutral; debajo hay presión apreciatoria (alivio) y arriba, presión depreciatoria. Un valor de +8 indica una presión tan alta como la del 10% de los días más tensos desde 2003. Los aportes en puntos reparten la distancia del índice a 50 entre los componentes, así que suman exactamente esa distancia. Si falta un componente, su peso se reparte entre los demás de su subíndice. Cada subíndice también se lleva a su propia escala de 0 a 100 con el mismo método, para leerlo solo; en puntos del índice, los tres subíndices suman la distancia del índice a 50.{perfil["metodo_extra"]}</p>
   <p class="pie">Fuentes: {perfil["fuentes"]}<br>Generado el {generado.day}/{generado.month}/{generado.year} a las {generado:%H:%M} (hora argentina). Tablero diario y datos: <a href="{DASHBOARD_URL}">{DASHBOARD_URL}</a></p>
 </section>
 {apendice(perfil, meta)}
@@ -1023,7 +1023,7 @@ def apendice(perfil: dict, meta: dict) -> str:
   <div class="rh"><span>Dolarómetro · Reporte semanal</span><span>Qué mueve el índice</span></div>
   <p class="rotulo"><b>06</b>Apéndice</p>
   <h2>Qué mueve el índice</h2>
-  <p>El índice mide cuánta presión hay sobre el peso: arriba de 50, presión hacia la depreciación; abajo, alivio. El reporte muestra primero cuántos puntos empuja cada variable el índice por encima o por debajo de 50 (suman la distancia del índice a 50) y después cuánto lo movió frente a la semana anterior. Lo que mueve el índice depende de cómo entra cada variable:</p>
+  <p>El índice mide cuánta presión hay sobre el peso: arriba de 0, presión hacia la depreciación; abajo, alivio. El reporte muestra primero cuántos puntos empuja cada variable el índice por encima o por debajo de 50 (suman la distancia del índice a 50) y después cuánto lo movió frente a la semana anterior. Lo que mueve el índice depende de cómo entra cada variable:</p>
   <ul>
     <li><b>Por su nivel</b> (volatilidades del oficial y del CCL, brecha, canje, devaluación implícita y posición abierta en futuros). Si la variable sube en la semana, el índice sube; si baja, baja. Que esté por encima o por debajo de lo habitual de los dos años anteriores define si, en el nivel, cuenta como presión o como calma: una volatilidad baja que sube empuja el índice hacia arriba, aunque todavía cuente como calma.</li>
     <li>{perfil.get("apendice_flujos", APENDICE_FLUJOS)}</li>

@@ -181,22 +181,28 @@ El cálculo sigue estos pasos:
    (`IPD_PONDERACION = "fija"` vuelve a los pesos manuales). Si falta un
    componente, su peso se reparte entre los demás; el índice sólo se publica si
    está disponible al menos el 40% del peso.
-3. **Índice 0–100.** El ID, promediado en 20 días hábiles (`INDICE_SUAVIZADO`
-   en `config.py`), se lleva a una escala de 0 a 100 con la normal acumulada:
-   Índice = 100 × Φ(ID / σ), con σ el desvío histórico del ID promediado. 50 es neutral; debajo, presión
-   apreciatoria (alivio); arriba, presión depreciatoria. Tramos:
-   - 0–10: fuerte presión apreciatoria;
-   - 10–35: presión apreciatoria;
-   - 35–65: neutral;
-   - 65–90: presión depreciatoria;
-   - 90–100: fuerte presión depreciatoria.
+3. **Índice de −10 a +10.** El ID, promediado en 20 días hábiles
+   (`INDICE_SUAVIZADO` en `config.py`), se lleva a una escala de −10 a +10 con
+   la normal acumulada: Índice = 20 × Φ(ID / σ) − 10, con σ el desvío histórico
+   del ID promediado. 0 es neutral; debajo, presión apreciatoria (alivio);
+   arriba, presión depreciatoria. Tramos:
+   - −10 a −8: fuerte presión apreciatoria;
+   - −8 a −3: presión apreciatoria;
+   - −3 a +3: neutral;
+   - +3 a +8: presión depreciatoria;
+   - +8 a +10: fuerte presión depreciatoria.
+
+   Hasta diciembre de 2026 el índice se publicaba de 0 a 100 con 50 como
+   neutral. Es la misma medida en otra escala: −10 a +10 = (0 a 100 − 50) / 5,
+   y los tramos son los mismos.
 
    También se publica el percentil del ID en los últimos 2 años y el aporte de
-   cada componente en puntos del índice (los aportes suman la distancia a 50).
-   Los aportes se agrupan por subíndice y se publica también su cambio en 7 y
-   30 días: los cambios suman exactamente lo que se movió el índice, así que se
-   puede decir qué subíndice y qué componente lo movieron. Cada subíndice tiene
-   además su propia escala 0–100, calculada igual que el índice.
+   cada componente en puntos del índice (los aportes suman el índice, es decir,
+   su distancia al 0). Los aportes se agrupan por subíndice y se publica también
+   su cambio en 7 y 30 días: los cambios suman exactamente lo que se movió el
+   índice, así que se puede decir qué subíndice y qué componente lo movieron.
+   Cada subíndice tiene además su propia escala de −10 a +10, calculada igual
+   que el índice.
 
 Todo es configurable en `monitor/config.py`: horizonte, ventanas, pesos,
 componentes, suavizado y tramos del índice, y eventos.

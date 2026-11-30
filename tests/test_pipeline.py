@@ -222,13 +222,13 @@ def test_parse_compras_personas_humanas():
 def test_pressure_index_scale():
     ipd = pd.Series([0.0] * 20 + [1.0] * 20 + [-1.0] * 20)
     indice, sigma = indicators.pressure_index(ipd)
-    assert indice.iloc[19] == pytest.approx(50.0)
-    assert indice.iloc[-1] < 50 < indice.iloc[39]
-    assert indice.dropna().between(0, 100).all()
-    assert indicators.status_for(50.0)[0] == "neutral"
-    assert indicators.status_for(95.0)[0] == "deprec_fuerte"
-    assert indicators.status_for(100.0)[0] == "deprec_fuerte"
-    assert indicators.status_for(3.0)[0] == "aprec_fuerte"
+    assert indice.iloc[19] == pytest.approx(0.0)
+    assert indice.iloc[-1] < 0 < indice.iloc[39]
+    assert indice.dropna().between(-10, 10).all()
+    assert indicators.status_for(0.0)[0] == "neutral"
+    assert indicators.status_for(9.0)[0] == "deprec_fuerte"
+    assert indicators.status_for(10.0)[0] == "deprec_fuerte"
+    assert indicators.status_for(-9.4)[0] == "aprec_fuerte"
 
 
 def test_robust_z_ignora_outliers():
@@ -255,7 +255,7 @@ def test_reporte_semanal_html(fake_api):
     p = pd.read_csv(tmp / "panel_diario.csv", index_col=0, parse_dates=True)
     payload = json.loads((tmp / "monitor.json").read_text())
     html_txt = report.construir_html(semana, p, payload)
-    assert "Reporte semanal" in html_txt and "/100" in html_txt
+    assert "Reporte semanal" in html_txt and "neutral" in html_txt
     assert "Qué movió el índice" in html_txt and "Aporte a la variación del índice" in html_txt and "Dato semana anterior" in html_txt and "<svg" in html_txt
     assert "Qué mueve el índice" in html_txt and "Sube el índice en la semana" in html_txt
 
@@ -367,7 +367,7 @@ def test_peru_intervencion_y_ipd():
     assert df.loc[d, "intervencion_usd"] - df.loc[idx[999], "intervencion_usd"] == pytest.approx(
         800 - (-raw["mesa_compras_netas"].iloc[1000 - peru.INTERVENCION_VENTANA]), abs=1e-6)
     out = indicators.compute_ipd(df, peru.IPD_BLOCKS, "2003-01-01")
-    assert out["indice"].dropna().between(0, 100).all()
+    assert out["indice"].dropna().between(-10, 10).all()
     assert out["indice"][:"2002-12-31"].isna().all()
     assert set(out["pesos"]) == {"cambiaria", "dolarizacion"}
 
@@ -457,8 +457,8 @@ def test_comparado_incluye_indices_0_100(tmp_path, monkeypatch):
 
 
 def test_subindices_suman_el_indice():
-    """Los puntos de los subíndices suman la distancia del índice a 50, hoy y
-    hace 7 días, y cada subíndice tiene su escala 0-100."""
+    """Los puntos de los subíndices suman el índice (la distancia al neutral,
+    0), hoy y hace 7 días, y cada subíndice tiene su escala de -10 a +10."""
     import numpy as np
     from monitor import build, indicators
     idx = pd.bdate_range("2018-01-01", "2023-12-29")
@@ -471,9 +471,9 @@ def test_subindices_suman_el_indice():
     ipd = indicators.compute_ipd(df, blocks, "2019-06-01")
     metas = {b: build._bloque_meta(b, blocks, ipd) for b in blocks}
     ind = ipd["indice"].dropna()
-    assert abs(sum(m["puntos"] for m in metas.values()) - (ind.iloc[-1] - 50)) < 1e-3
-    assert abs(sum(m["puntos_7d"] for m in metas.values()) - (build._last(ind, 7)[1] - 50)) < 1e-3
-    assert all(0 <= m["indice_last"] <= 100 for m in metas.values())
+    assert abs(sum(m["puntos"] for m in metas.values()) - ind.iloc[-1]) < 1e-3
+    assert abs(sum(m["puntos_7d"] for m in metas.values()) - build._last(ind, 7)[1]) < 1e-3
+    assert all(-10 <= m["indice_last"] <= 10 for m in metas.values())
 
 
 def test_flujos_financieros_del_anexo():
@@ -723,18 +723,18 @@ def test_mail_de_las_claves(tmp_path):
     from monitor import enviar
     datos = tmp_path / "monitor.json"
     datos.write_text(json.dumps({"claves": {
-        "fecha": "2026-10-30", "semana_txt": "26 al 30 de octubre", "indice": 54.0, "indice_previo": 48.0,
-        "bloques": {"cambiaria": {"label": "Presión cambiaria", "v1": 60.0, "v0": 55.0}},
+        "fecha": "2026-10-30", "semana_txt": "26 al 30 de octubre", "indice": 0.8, "indice_previo": -0.4,
+        "bloques": {"cambiaria": {"label": "Presión cambiaria", "v1": 2.0, "v0": 1.0}},
         "texto": "<p>Semana <b>tranquila</b>.</p>",
-        "items": [{"titular": "Aumenta la presión sobre el peso.", "bajada": "El índice subió 6 puntos."}]}}), encoding="utf-8")
+        "items": [{"titular": "Aumenta la presión sobre el peso.", "bajada": "El índice subió 1,2 puntos."}]}}), encoding="utf-8")
     m = enviar.armar_mensaje("yo@fund.ar", ["a@x.com", "b@y.com"], datos)
     assert "26 al 30 de octubre" in m["Subject"] and m["Bcc"] == "a@x.com, b@y.com"
     assert m["Subject"].startswith("Dolarómetro")
     msg = email.message_from_bytes(bytes(m))
     partes = {p.get_content_type(): p for p in msg.walk()}
     plano = partes["text/plain"].get_payload(decode=True).decode()
-    assert "Aumenta la presión sobre el peso." in plano and "Índice de Dolarización: 54,0" in plano
-    assert "Presión cambiaria: 60,0 (↑ 5,0 pts" in plano
+    assert "Aumenta la presión sobre el peso." in plano and "Índice de Dolarización: +0,8" in plano
+    assert "Presión cambiaria: +2,0 (↑ 1,0 pts" in plano
     assert "Semana tranquila." in plano
     h = partes["text/html"].get_payload(decode=True).decode()
     assert "<b>tranquila</b>" in h and "elibman36.github.io/dolarizacion" in h

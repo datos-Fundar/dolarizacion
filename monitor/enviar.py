@@ -67,6 +67,11 @@ def _texto_plano(t: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", t)).strip()
 
 
+def _signo(v: float) -> str:
+    """Un valor de la escala de -10 a +10, con signo y un decimal."""
+    return ("+" if round(v, 1) > 0 else "") + _n(v, 1).replace("-", "−")
+
+
 def grafico_png(d: dict, dias: int = 365) -> bytes | None:
     """El índice del último año en una tarjeta beige, con la marca Fundar al pie,
     como los gráficos de los otros envíos. PNG para incrustar en el mail."""
@@ -92,13 +97,13 @@ def grafico_png(d: dict, dias: int = 365) -> bytes | None:
                                  ("deprec", "#ED8688"), ("deprec_fuerte", "#C4505A")]}
     fig = plt.figure(figsize=(4.8, 4.2), dpi=200, facecolor=BEIGE)
     fig.text(0.05, 0.95, "¿Cómo viene la presión sobre el peso?", fontsize=10.5, fontweight="bold", color=INK, va="top")
-    fig.text(0.05, 0.895, "Índice de Dolarización, de 0 a 100. Último año.", fontsize=8, color="#606060", va="top")
+    fig.text(0.05, 0.895, "Índice de Dolarización, de −10 a +10 (0 = neutral). Último año.", fontsize=8, color="#606060", va="top")
     fig.add_artist(plt.Line2D([0.05, 0.95], [0.86, 0.86], color="#B8B5AC", lw=0.6))
     ax = fig.add_axes([0.1, 0.2, 0.83, 0.62], facecolor=BEIGE)
     for desde, hasta, clave, _ in config.INDICE_TRAMOS:
         if clave != "neutral":
-            ax.axhspan(desde, min(hasta, 100), color=colores[clave], alpha=0.08, lw=0)
-    ax.axhline(50, color="#B8B5AC", lw=0.8)
+            ax.axhspan(desde, min(hasta, config.INDICE_MAX), color=colores[clave], alpha=0.08, lw=0)
+    ax.axhline(config.INDICE_NEUTRO, color="#B8B5AC", lw=0.8)
     x = (serie.index - serie.index[0]).days.to_numpy()
     pts = np.column_stack([x, serie.to_numpy()]).reshape(-1, 1, 2)
     segs = np.concatenate([pts[:-1], pts[1:]], axis=1)
@@ -109,8 +114,9 @@ def grafico_png(d: dict, dias: int = 365) -> bytes | None:
         return colores["neutral"]
     ax.add_collection(LineCollection(segs, colors=[color_de(v) for v in serie.to_numpy()[1:]], linewidths=1.6))
     ax.set_xlim(0, x[-1] * 1.02 + 1)
-    ax.set_ylim(0, 100)
-    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_ylim(config.INDICE_MIN, config.INDICE_MAX)
+    ax.set_yticks([-10, -5, 0, 5, 10])
+    ax.set_yticklabels(["−10", "−5", "0", "+5", "+10"])
     meses = pd.date_range(serie.index[0], serie.index[-1], freq="2MS")
     ax.set_xticks([(m - serie.index[0]).days for m in meses])
     nombres = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
@@ -164,11 +170,11 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
     colores = {"cambiaria": "#1F6B4E", "dolarizacion": "#E46E6B", "extranjerizacion": "#5E97AB"}
     cifras = []
     if i1 is not None:
-        cifras.append((_n(i1, 1), "Índice de Dolarización", i1 - i0 if i0 is not None else None, INK))
+        cifras.append((_signo(i1), "Índice de Dolarización", i1 - i0 if i0 is not None else None, INK))
     for k, b in (cl.get("bloques") or {}).items():
         if b.get("v1") is not None:
             v0 = b.get("v0")
-            cifras.append((_n(b["v1"], 1), b["label"], b["v1"] - v0 if v0 is not None else None, colores.get(k, INK)))
+            cifras.append((_signo(b["v1"]), b["label"], b["v1"] - v0 if v0 is not None else None, colores.get(k, INK)))
     claves = list(cl.get("noticias") or []) + items
 
     def _delta(dv):
@@ -179,7 +185,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
         return f"{'↑' if dv > 0 else '↓'} {_n(abs(dv), 1)} pts", "#C4505A" if dv > 0 else "#2E8A66"
 
     plano = [f"DOLARÓMETRO · LA SEMANA DEL {semana.upper()}", "",
-             intro, "", "Al cierre del viernes (de 0 a 100; 50 es neutral):"]
+             intro, "", "Al cierre del viernes (de −10 a +10; 0 es neutral):"]
     for num, nombre, dv, _ in cifras:
         plano.append(f"- {nombre}: {num} ({_delta(dv)[0] or 's/d'} frente al viernes anterior)")
     plano.append("")
@@ -201,7 +207,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
         f"<div style='{p};font-size:11px;font-weight:700;color:{INK};line-height:1.3;margin-top:6px'>{html.escape(nombre)}</div>"
         f"<div style='{p};font-size:11px;font-weight:700;color:{_delta(dv)[1]};line-height:1.3;margin-top:4px'>{_delta(dv)[0]}</div></td>"
         for num, nombre, dv, color in cifras)
-    resto_html = (f"<p style='{p};font-size:10.5px;color:{MUTED};margin-top:10px'>Al cierre del viernes, de 0 a 100: 50 es neutral; "
+    resto_html = (f"<p style='{p};font-size:10.5px;color:{MUTED};margin-top:10px'>Al cierre del viernes, de −10 a +10: 0 es neutral; "
                   f"arriba hay presión sobre el peso y abajo, alivio. El cambio es contra el viernes anterior.</p>"
                   + "".join(
         f"<p style='{p};font-size:12.5px;line-height:1.55;color:{INK2};margin-top:14px'><b style='color:{INK}'>{html.escape(it['titular'])}</b> {html.escape(it['bajada'])}</p>"
@@ -226,7 +232,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%">
   <tr><td><h1 style="{p};font-size:19px;font-weight:700;color:{INK}">Dolarómetro</h1>
     <p style="{p};font-size:12px;font-weight:700;line-height:1.5;color:{INK};margin-top:14px">{html.escape(intro)}</p>
-    <p style="{p};font-size:11.5px;line-height:1.55;color:{INK2};margin-top:10px">El Índice de Dolarización resume 14 indicadores del mercado de cambios, las reservas, la tasa en pesos, los futuros de dólar, los depósitos en dólares y la deuda en una escala de 0 a 100. Se calcula todos los días con datos del BCRA, Ámbito, ArgentinaDatos, A3 Mercados y la Secretaría de Finanzas.</p></td></tr>
+    <p style="{p};font-size:11.5px;line-height:1.55;color:{INK2};margin-top:10px">El Índice de Dolarización resume 14 indicadores del mercado de cambios, las reservas, la tasa en pesos, los futuros de dólar, los depósitos en dólares y la deuda en una escala de −10 a +10, con 0 como neutral. Se calcula todos los días con datos del BCRA, Ámbito, ArgentinaDatos, A3 Mercados y la Secretaría de Finanzas.</p></td></tr>
   <tr><td style="padding:34px 0 18px"><h2 style="{p};font-size:16px;font-weight:700;color:{INK}">¿Qué nos dice la última semana ({html.escape(semana)})?</h2></td></tr>
   <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{cifras_html}</tr></table>{resto_html}</td></tr>
   {texto_html}

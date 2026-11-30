@@ -374,12 +374,14 @@ IPD_MIN_WEIGHT_SHARE_BLOQUE = 0.0
 # Percentil del IPD dentro de su propia historia reciente (dato complementario).
 IPD_PERCENTILE_WINDOW = 504
 
-# Índice 0-100: 100 * Φ(IPD suavizado / σ), con Φ la normal acumulada y σ el
-# desvío histórico del IPD suavizado. 50 = neutral; < 50 presión apreciatoria
-# (alivio); > 50 presión depreciatoria. INDICE_SUAVIZADO es la cantidad de días
+# Índice de -10 a +10: 20 * Φ(IPD suavizado / σ) - 10, con Φ la normal
+# acumulada y σ el desvío histórico del IPD suavizado. 0 = neutral; < 0 presión
+# apreciatoria (alivio); > 0 presión depreciatoria. (Hasta dic-2026 se publicaba
+# de 0 a 100 con 50 neutral: es la misma escala, x = (y - 50) / 5.) INDICE_SUAVIZADO es la cantidad de días
 # hábiles que se promedian. Con 20 el índice es el promedio del último mes:
 # cambia menos de un día a otro (sin promedio, el cambio semanal promedio era de
-# unos 18 puntos, contra 6 con 20 días, oct-2026).
+# unos 18 puntos de la escala 0-100 que se usaba entonces, contra 6 con 20 días,
+# oct-2026).
 INDICE_SUAVIZADO = 20
 
 # Tasa del componente "tasa": la BADLAR en el índice publicado. Se puede usar
@@ -390,14 +392,20 @@ TASA_FUENTE = "badlar"
 LICIT_DL_VENTANA = 30
 TASA_SUAVIZADO_DIAS = 1
 INDICE_SIGMA = None  # None = desvío histórico calculado en cada corrida
+INDICE_MIN, INDICE_MAX, INDICE_NEUTRO = -10.0, 10.0, 0.0
 INDICE_TRAMOS = [
     # (desde, hasta, clave, etiqueta) - escala divergente, de azul a rojo
-    (0, 10, "aprec_fuerte", "Fuerte presión apreciatoria"),
-    (10, 35, "aprec", "Presión apreciatoria"),
-    (35, 65, "neutral", "Neutral"),
-    (65, 90, "deprec", "Presión depreciatoria"),
-    (90, 100.0001, "deprec_fuerte", "Fuerte presión depreciatoria"),
+    (-10, -8, "aprec_fuerte", "Fuerte presión apreciatoria"),
+    (-8, -3, "aprec", "Presión apreciatoria"),
+    (-3, 3, "neutral", "Neutral"),
+    (3, 8, "deprec", "Presión depreciatoria"),
+    (8, 10.0001, "deprec_fuerte", "Fuerte presión depreciatoria"),
 ]
+
+
+def escala_indice(phi):
+    """De la normal acumulada (0 a 1) a la escala publicada (-10 a +10)."""
+    return INDICE_MIN + (INDICE_MAX - INDICE_MIN) * phi
 
 # ---------------------------------------------------------------------------
 # Eventos a marcar en los gráficos
