@@ -184,7 +184,7 @@ El cálculo sigue estos pasos:
    (`INDICE_SUAVIZADO` en `config.py`), se lleva a una escala de 0 a 100 con la
    normal acumulada: Índice = 100 × Φ(ID / σ), con σ el desvío histórico del ID
    promediado. 50 es neutral; debajo, presión apreciatoria (alivio); arriba,
-   presión depreciatoria (fiebre). Tramos:
+   presión depreciatoria (tensión; cerca de 100, ebullición). Tramos:
    - 0–10: fuerte presión apreciatoria;
    - 10–35: presión apreciatoria;
    - 35–65: neutral;

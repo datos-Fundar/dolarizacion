@@ -304,8 +304,8 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
                f"<span style='font-size:13px;font-weight:400;color:{INK2}'>{html.escape(_tramo(h['indice']).lower())}</span></p>"
                f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:8px'><tr>{barra}</tr></table>"
                f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:4px'><tr>"
-               f"<td style='{p};font-size:10px;color:{MUTED}'>0 · calma</td><td align='center' style='{p};font-size:10px;color:{MUTED}'>50 · normal</td>"
-               f"<td align='right' style='{p};font-size:10px;color:{MUTED}'>100 · corrida al dólar</td></tr></table></td></tr></table></td></tr>")
+               f"<td style='{p};font-size:10px;color:{MUTED}'>0 · enfriamiento</td><td align='center' style='{p};font-size:10px;color:{MUTED}'>50 · normal</td>"
+               f"<td align='right' style='{p};font-size:10px;color:{MUTED}'>100 · ebullición</td></tr></table></td></tr></table></td></tr>")
 
     def voz(t, sube, porque):
         ef = ("<span style='color:#C4505A;font-weight:700'>↑ sube</span>" if sube
@@ -331,7 +331,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
   <tr><td><p style="{p};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:{MUTED}">Termómetro cambiario · Fundar</p>
     <h1 style="{p};font-size:21px;font-weight:700;color:{INK};margin-top:6px">El Termómetro cambiario, explicado fácil</h1></td></tr>
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Qué es</h2>
-    <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de las ganas de pasarse al dólar</b>. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 hay fiebre, es decir, cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay calma.</p></td></tr>
+    <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de las ganas de pasarse al dólar</b>. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 sube la tensión y, cerca de 100, el termómetro entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.</p></td></tr>
   {hoy}
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Cómo funciona: un coro de 13 voces</h2>
     <p style="{txt};margin-top:6px">Mira 13 señales todos los días. Pensalas como un coro: cada señal es una voz que, según lo que pase, empuja el termómetro para arriba o para abajo (y si pasa lo contrario, empuja para el otro lado).</p>
@@ -349,7 +349,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
 </tr></table></td></tr>
 </table></body></html>"""
     plano = ["EL DOLARÓMETRO, EXPLICADO FÁCIL", "",
-             "Es un termómetro de las ganas de pasarse al dólar. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 hay fiebre, es decir, cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay calma.", ""]
+             "Es un termómetro de las ganas de pasarse al dólar. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 sube la tensión y, cerca de 100, el termómetro entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.", ""]
     if h.get("indice") is not None:
         plano += [f"Hoy marca {_signo(h['indice'])} ({_tramo(h['indice']).lower()}).", ""]
     plano += ["CÓMO FUNCIONA: UN CORO DE 13 VOCES", "", "Cada señal es una voz que empuja el termómetro para arriba o para abajo. Las que se mueven junto con las demás pesan más; las que van por su cuenta, menos (componentes principales).", ""]
@@ -387,7 +387,7 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
 <p style="{txt};margin-top:0">Hace unos meses nos hicimos una pregunta simple: ¿cómo sabemos si hay presión sobre el peso? La respuesta rápida es "miren el dólar". Pero en Argentina el precio del dólar cuenta sólo una parte de la historia. Puede estar quietito mientras el Banco Central vende reservas, sube la tasa o da cobertura para que nadie corra. Es como mirar el agua que sale de una represa para saber cuánta hay detrás.</p>
 <p style="{txt}">Así nació el {b("Termómetro cambiario")}, un monitor que se actualiza todos los días y que queremos lanzar en breve. Antes de mostrarlo afuera, queremos que lo miren ustedes.</p>
 <h2 style="{h2}">¿Qué es?</h2>
-<p style="{txt}">Un termómetro de las ganas de pasarse al dólar. Junta {n} indicadores y los resume en un solo número, de 0 a 100. Cerca de 50 está todo normal; arriba de 65 hay fiebre, o sea, cada vez más gente quiere sacarse los pesos de encima; abajo de 35, calma.{hoy}</p>
+<p style="{txt}">Un termómetro de las ganas de pasarse al dólar. Junta {n} indicadores y los resume en un solo número, de 0 a 100. Cerca de 50 está todo normal; arriba de 65 sube la tensión y, cerca de 100, entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.{hoy}</p>
 <h2 style="{h2}">¿Qué mira?</h2>
 <p style="{txt}">Tres cosas, que son los tres subíndices:</p>
 {ul([b("La presión cambiaria:") + " el dólar oficial, las reservas, la tasa y la brecha.",
@@ -399,7 +399,7 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
 {ul(["ningún indicador puede empujar en contra de su sentido económico;", "ninguno pesa menos del 10% de su subíndice;", "los pesos se recalculan con cada actualización."])}
 <p style="{txt}">Arriba de todo hay un botón, "Explicado fácil", que lo cuenta sin una sola fórmula. Al lado está el anexo metodológico, con la tabla de pesos y la bibliografía, para quienes quieran ver el motor.</p>
 <h2 style="{h2}">¿Para qué sirve?</h2>
-<p style="{txt}">Para ver la tormenta mientras se arma, y no cuando ya está encima. En los tres meses previos a las elecciones de octubre de 2019, 2023 y 2025, el termómetro estuvo casi siempre arriba de 65, en zona de fiebre. Y 2027 es año de elecciones presidenciales. Hay mil datos sueltos y cada uno dice algo distinto; acá están todos juntos, todos los días, con reglas fijas y públicas.</p>
+<p style="{txt}">Para ver la tormenta mientras se arma, y no cuando ya está encima. En los tres meses previos a las elecciones de octubre de 2019, 2023 y 2025, el termómetro estuvo casi siempre arriba de 65, en zona de tensión. Y 2027 es año de elecciones presidenciales. Hay mil datos sueltos y cada uno dice algo distinto; acá están todos juntos, todos los días, con reglas fijas y públicas.</p>
 <h2 style="{h2}">¿Qué más tiene?</h2>
 <p style="{txt}">Todas las semanas armamos "las claves de la semana": cuatro o cinco cosas que pasaron con el dólar, contadas en criollo, que mandamos por mail. Hay además gráficos para descargar, datos abiertos en un solo CSV y un seguimiento de las licitaciones del Tesoro y de la cobertura cambiaria.</p>
 <h2 style="{h2}">¿Qué les pedimos?</h2>
