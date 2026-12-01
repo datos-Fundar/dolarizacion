@@ -29,6 +29,7 @@ import ssl
 from email.message import EmailMessage
 from email.utils import make_msgid
 from pathlib import Path
+from urllib.parse import quote
 
 from . import config
 
@@ -221,7 +222,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
     graf_html = ("" if grafico is None else
                  f"<tr><td align='center' style='padding:28px 0 0'><img src='cid:{graf_cid[1:-1]}' width='{ANCHO}' "
                  f"alt='Índice de Dolarización en el último año' style='display:block;width:100%;max-width:{ANCHO}px;border:0'></td></tr>")
-    baja = f"mailto:{SUSCRIPCION}?subject=" + "Baja%20del%20Dolar%C3%B3metro"
+    baja = f"mailto:{SUSCRIPCION}?subject=" + "Baja%20del%20Term%C3%B3metro%20cambiario"
     cuerpo = f"""<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#FFFFFF">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF">
 <tr><td align="center" style="padding:10px 12px 4px"><table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%">
@@ -245,7 +246,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
   <td valign="top" style="font-family:{FUENTE};font-size:11px;color:#FFFFFF;line-height:1.6"><b>Fundar</b><br><span style="font-size:10px">Buenos Aires, Argentina</span><br>
     <a href="https://fund.ar" style="color:#FFFFFF;font-size:10px">fund.ar</a></td>
   <td valign="bottom" align="right" style="font-family:{FUENTE};font-size:10px;line-height:1.8">
-    <a href="mailto:{SUSCRIPCION}?subject=Preferencias%20del%20Dolar%C3%B3metro" style="color:#FFFFFF">Cambiar mis preferencias.</a><br>
+    <a href="mailto:{SUSCRIPCION}?subject=Preferencias%20del%20Term%C3%B3metro%20cambiario" style="color:#FFFFFF">Cambiar mis preferencias.</a><br>
     <a href="{baja}" style="color:#FFFFFF">Dejar de recibir el Termómetro cambiario.</a></td>
 </tr></table></td></tr>
 </table></body></html>"""
@@ -456,6 +457,9 @@ def armar_periodistas(remitente: str, para: list[str], datos: Path | None = None
     hoy = (f" Al {fecha}, el índice se ubica en {b(_signo(h['indice']))}, dentro de la zona {html.escape(_tramo(h['indice']).lower())}."
            if h.get("indice") is not None else "")
     m = EmailMessage()
+    # Alta con un clic: un mail ya armado, desde la casilla de quien lo recibe.
+    alta = (f"mailto:{SUSCRIPCION}?subject={quote('Suscripción a las claves del Termómetro cambiario')}"
+            f"&body={quote('Hola, quiero recibir las claves del Termómetro cambiario en este correo.' + chr(10) + chr(10) + 'Nombre:' + chr(10) + 'Medio:')}")
     m["Subject"] = "[Borrador para prensa] Fundar presenta el Termómetro cambiario, un índice diario de la presión sobre el peso"
     m["From"] = remitente
     m["To"] = ", ".join(para)
@@ -476,7 +480,7 @@ def armar_periodistas(remitente: str, para: list[str], datos: Path | None = None
 <p style="{txt}">En los tres meses previos a las elecciones de octubre de 2019, 2023 y 2025, el índice se ubicó por encima de 65 entre el 81% y el 100% de los días. Con las elecciones presidenciales de 2027 en el horizonte, el Termómetro cambiario busca ofrecer una señal temprana y basada en reglas públicas sobre la evolución de la presión cambiaria.</p>
 <h2 style="{h2}">Qué ofrece</h2>
 {ul([b("Datos diarios:") + " el índice, sus tres subíndices y el aporte de cada indicador a su variación semanal.",
-     b("Claves:") + " una síntesis de los principales movimientos del mercado cambiario, que se distribuye por correo electrónico y a la que es posible suscribirse desde el sitio.",
+     b("Claves:") + " una síntesis de los principales movimientos del mercado cambiario, que se distribuye por correo electrónico. Para recibirla en este correo, basta con usar el botón al pie de este mensaje.",
      b("Gráficos descargables,") + " listos para su publicación.",
      b("Datos abiertos:") + " la serie completa desde 2003, en un único archivo.",
      b("Documentación:") + " una explicación accesible de su funcionamiento y un anexo metodológico con la bibliografía de referencia."])}
@@ -496,6 +500,8 @@ def armar_periodistas(remitente: str, para: list[str], datos: Path | None = None
     {cuerpo_txt}</td></tr>
   <tr><td align="center" style="padding:28px 0 0">
     <a href="{TABLERO}" style="display:inline-block;font-family:{FUENTE};font-size:12px;color:{INK};text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:10px 40px;background:#F4F3EE">Ver el Termómetro cambiario →</a></td></tr>
+  <tr><td align="center" style="padding:12px 0 0">
+    <a href="{alta}" style="display:inline-block;font-family:{FUENTE};font-size:12px;color:#FFFFFF;text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:10px 40px;background:{INK}">Recibir las claves en este correo</a></td></tr>
 </table></td></tr>
 <tr><td align="center" style="background:#000000;padding:22px 12px 20px">
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%"><tr>
@@ -506,7 +512,8 @@ def armar_periodistas(remitente: str, para: list[str], datos: Path | None = None
     plano = re.sub(r"<li[^>]*>", "- ", cuerpo_txt)
     plano = re.sub(r"</(p|h2|li|ul)>", "\n\n", plano)
     plano = html.unescape(re.sub(r"<[^>]+>", "", plano))
-    plano = re.sub(r"\n{3,}", "\n\n", plano).strip() + f"\n\nVer el Termómetro cambiario: {TABLERO}\n"
+    plano = (re.sub(r"\n{3,}", "\n\n", plano).strip() + f"\n\nVer el Termómetro cambiario: {TABLERO}\n"
+             + f"Recibir las claves en este correo: escribí a {SUSCRIPCION}\n")
     m.set_content(plano)
     m.add_alternative(cuerpo, subtype="html")
     if ICONO.exists():
