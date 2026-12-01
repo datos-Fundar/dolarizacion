@@ -42,7 +42,7 @@ REPORTS_DIR = config.ROOT / "reportes"
 # fecha del viernes de la semana informada.
 TEXTOS_DIR = REPORTS_DIR / "textos"
 PANEL_CSV = config.DATA_DIR / "panel_diario.csv"
-DASHBOARD_URL = "https://elibman36.github.io/dolarizacion/"
+DASHBOARD_URL = "https://dolar.fund.ar/"
 
 # Paleta Fundar (la misma del tablero, modo claro): tinta casi negra, fondo
 # crema, series en verde oscuro, rosa y celeste. Suba = rojo, baja = verde.

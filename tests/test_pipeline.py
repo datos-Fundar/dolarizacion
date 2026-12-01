@@ -737,7 +737,7 @@ def test_mail_de_las_claves(tmp_path):
     assert "Presión cambiaria: 60,0 (↑ 5,0 pts" in plano
     assert "Semana tranquila." in plano
     h = partes["text/html"].get_payload(decode=True).decode()
-    assert "<b>tranquila</b>" in h and "elibman36.github.io/dolarizacion" in h
+    assert "<b>tranquila</b>" in h and "dolar.fund.ar" in h
     assert "application/pdf" not in partes and "image/png" in partes and "Ver → Termómetro cambiario" in h
 
 

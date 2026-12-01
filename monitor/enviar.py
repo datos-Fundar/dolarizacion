@@ -34,7 +34,7 @@ from . import config
 
 log = logging.getLogger(__name__)
 
-TABLERO = "https://elibman36.github.io/dolarizacion/"
+TABLERO = "https://dolar.fund.ar/"
 SUSCRIPCION = "elibman@fund.ar"
 ASSETS = Path(__file__).parent / "assets"
 ICONO = ASSETS / "icono_fundar_blanco.png"
@@ -408,7 +408,7 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
 <p style="{txt}">Todo sirve, desde "este gráfico no lo entendí" hasta "esto está mal calculado". Respondan este mail o escríbanme directo.</p>
 <h2 style="{h2}">¿Cómo sigue?</h2>
 <p style="{txt}">Con lo que nos digan lo pulimos y salimos a mostrarlo afuera. Y si les gusta, se pueden suscribir a las claves desde el mismo sitio.</p>
-<p style="{txt};margin-top:22px;color:{INK};font-weight:700">¡Abrazo, Eli!</p>"""
+<p style="{txt};margin-top:22px;color:{INK};font-weight:700">¡Abrazo, Emi!</p>"""
     icono_cid = make_msgid(domain="fund.ar")
     cuerpo = f"""<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#FFFFFF">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF">
