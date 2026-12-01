@@ -290,7 +290,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <details class="claves-texto" id="claves-texto" hidden><summary>Leer la semana completa</summary><div id="claves-texto-c"></div></details>
     <div class="claves-pie">
       <form class="suscribir" id="suscribir-form" novalidate>
-        <label for="suscribir-mail"><b>Recibí las claves de la semana por mail</b><span>Gratis, una vez por semana.</span></label>
+        <label for="suscribir-mail"><b>Recibí las claves por mail</b></label>
         <div class="suscribir-fila">
           <input id="suscribir-mail" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" required>
           <button class="btn" type="submit">Suscribirme</button>
@@ -1583,8 +1583,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const inp = document.getElementById("suscribir-mail"), msg = document.getElementById("suscribir-msg");
     const mail = inp.value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.textContent = "Revisá la dirección: parece que le falta algo."; inp.focus(); return; }
-    location.href = `mailto:${SUSCRIPCION}?subject=${encodeURIComponent("Suscripción a las claves semanales del Termómetro cambiario")}` +
-      `&body=${encodeURIComponent(`Hola, quiero recibir las claves semanales del Termómetro cambiario en esta dirección: ${mail}\n\nNombre:\nOrganización:`)}`;
+    location.href = `mailto:${SUSCRIPCION}?subject=${encodeURIComponent("Suscripción a las claves del Termómetro cambiario")}` +
+      `&body=${encodeURIComponent(`Hola, quiero recibir las claves del Termómetro cambiario en esta dirección: ${mail}\n\nNombre:\nOrganización:`)}`;
     msg.textContent = "Se abrió tu correo con el pedido de alta listo: sólo falta enviarlo. ¡Gracias!";
   });
 
@@ -1592,7 +1592,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     ["lnk-suscribir", "claves-suscribir"].forEach((id) => {
       const sus = document.getElementById(id);
       sus.hidden = false;
-      sus.href = `mailto:${SUSCRIPCION}?subject=${encodeURIComponent("Suscripción a las claves semanales del Termómetro cambiario")}&body=${encodeURIComponent("Hola, quiero recibir las claves semanales del Termómetro cambiario.\n\nNombre:\nOrganización:")}`;
+      sus.href = `mailto:${SUSCRIPCION}?subject=${encodeURIComponent("Suscripción a las claves del Termómetro cambiario")}&body=${encodeURIComponent("Hola, quiero recibir las claves del Termómetro cambiario.\n\nNombre:\nOrganización:")}`;
     });
     document.getElementById("cita").innerHTML = `<b>Cómo citar:</b> Fundar (${(DATA.headline.date || "").slice(0, 4)}). <i>Termómetro cambiario</i>. Datos al ${fechaLarga(DATA.headline.date)}. ${PUBLICO}`;
   }
