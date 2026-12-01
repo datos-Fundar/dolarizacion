@@ -296,16 +296,19 @@ IPD_BLOCKS = {
             # vendida suma presión y desarmarla resta, para que el remanente de
             # un episodio no se lea como presión mientras se desarma. Una posición
             # comprada neta (2019) cuenta como cero, no como alivio.
-            "posicion_bcra": {"transform": "diff", "horizonte": 21, "piso": 0.0, "sign": +1, "weight": 1.0,
-                              "label": "Futuros vendidos por el BCRA",
-                              "frases": ("el BCRA amplió su posición vendida en futuros de dólar",
-                                         "el BCRA redujo su posición vendida en futuros de dólar")},
         },
     },
     "dolarizacion": {
         "label": "Dolarización de portafolios",
         "weight": 1 / 3,
         "components": {
+            # Futuros vendidos por el BCRA: estaba en presión cambiaria y pasó acá
+            # en dic-2026, por simetría con el dólar linked: los dos son cobertura
+            # cambiaria que da el Estado y que toma el mercado.
+            "posicion_bcra": {"transform": "diff", "horizonte": 21, "piso": 0.0, "sign": +1, "weight": 1.0,
+                              "label": "Futuros vendidos por el BCRA",
+                              "frases": ("el BCRA amplió su posición vendida en futuros de dólar",
+                                         "el BCRA redujo su posición vendida en futuros de dólar")},
             "deval_implicita": {"transform": "level", "sign": +1, "weight": 1.0,
                                 "label": "Devaluación implícita en futuros",
                                 "frases": ("los futuros anticipan más devaluación que lo habitual",

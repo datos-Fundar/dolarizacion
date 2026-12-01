@@ -268,10 +268,10 @@ VOCES = [
         ("El dólar oficial se mueve más de lo habitual", True, "hay nervios en el mercado"),
         ("El Banco Central suma reservas", False, "tiene más respaldo para defender el peso"),
         ("Sube la tasa en pesos", True, "hay que pagar más para que la gente se quede en pesos"),
-        ("Se agranda la brecha entre el MEP y el oficial", True, "el dólar libre se despega"),
-        ("El Banco Central vende más dólar a futuro", True, "pone su cobertura para frenar la corrida")]),
+        ("Se agranda la brecha entre el MEP y el oficial", True, "el dólar libre se despega")]),
     ("Dolarización de portafolios", "#E46E6B", [
         ("Los futuros anticipan más devaluación", True, "el mercado espera un dólar más caro"),
+        ("El Banco Central vende más dólar a futuro", True, "da cobertura a quienes la buscan"),
         ("Crecen los depósitos en dólares", False, "la gente confía y deja sus dólares en el banco"),
         ("Los ahorristas compran más dólares que de costumbre", True, "se pasan del peso al dólar"),
         ("El Tesoro coloca más dólar linked del que vence", True, "el mercado toma cobertura")]),
@@ -390,8 +390,8 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
 <p style="{txt}">Un termómetro de las ganas de pasarse al dólar. Junta {n} indicadores y los resume en un solo número que va de −10 a +10. En 0 está todo normal; si sube, cada vez más gente quiere sacarse los pesos de encima; si baja, hay calma.{hoy}</p>
 <h2 style="{h2}">¿Qué mira?</h2>
 <p style="{txt}">Tres cosas, que son los tres subíndices:</p>
-{ul([b("La presión cambiaria:") + " el dólar oficial, las reservas, la tasa, la brecha y lo que hace el Banco Central en futuros.",
-     b("La dolarización de portafolios:") + " si los ahorristas compran dólares, si se mueven los depósitos, cuánta devaluación esperan los futuros y cuánta cobertura toma el mercado con el Tesoro.",
+{ul([b("La presión cambiaria:") + " el dólar oficial, las reservas, la tasa y la brecha.",
+     b("La dolarización de portafolios:") + " si los ahorristas compran dólares, si se mueven los depósitos, cuánta devaluación esperan los futuros y cuánta cobertura da el Estado: el Tesoro con el dólar linked y el Banco Central con futuros.",
      b("La extranjerización:") + " el contado con liqui y el riesgo país, o sea, cuántos quieren irse de los activos argentinos."])}
 <h2 style="{h2}">¿Cómo se arma el número?</h2>
 <p style="{txt}">Piensen en un coro de {n} voces. Cada indicador es una voz que empuja el termómetro para arriba o para abajo. Para saber qué canta un coro no alcanza con escuchar una voz suelta: importa lo que canta la mayoría a la vez. Cuando aparece presión sobre el peso, muchos indicadores se mueven juntos: caen las reservas, sube el contado con liqui, sube el riesgo país. Las voces que acompañan ese movimiento común pesan más; las que van por su cuenta, o desafinan, pesan menos. Así, un dato raro de un día no cambia la canción.</p>

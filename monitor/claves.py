@@ -32,8 +32,8 @@ SUBINDICE = {
     "extranjerizacion": ("Sigue la desconfianza en los activos argentinos", "Mejora la confianza en los activos argentinos"),
 }
 QUE_MIDE = {
-    "cambiaria": "el tipo de cambio, las reservas, la tasa en pesos, la brecha y la intervención del BCRA",
-    "dolarizacion": "la devaluación esperada en los futuros, los depósitos en dólares, las compras de los ahorristas y el dólar linked",
+    "cambiaria": "el tipo de cambio, las reservas, la tasa en pesos y la brecha",
+    "dolarizacion": "la devaluación esperada en los futuros, los futuros que vende el BCRA, los depósitos en dólares, las compras de los ahorristas y el dólar linked",
     "extranjerizacion": "el canje, la volatilidad del CCL y el riesgo país",
 }
 
