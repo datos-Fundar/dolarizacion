@@ -1,4 +1,4 @@
-"""Envío por email de las claves de la semana del Dolarómetro (SMTP).
+"""Envío por email de las claves de la semana del Termómetro cambiario (SMTP).
 
     python -m monitor.enviar                  # a REPORTE_PARA
     python -m monitor.enviar --para a@x.com   # prueba a otra lista
@@ -160,7 +160,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
     intro = cl.get("bajada") or "Seguimos semana a semana la presión sobre el peso y la demanda de cobertura en dólares en la Argentina."
 
     m = EmailMessage()
-    m["Subject"] = f"Dolarómetro · La semana del {semana}"
+    m["Subject"] = f"Termómetro cambiario · La semana del {semana}"
     m["From"] = remitente
     m["To"] = remitente
     m["Bcc"] = ", ".join(para)
@@ -193,7 +193,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
         plano += [f"• {it['titular']} {it['bajada']}", ""]
     if cl.get("texto"):
         plano += ["¿QUÉ PASÓ EN LA SEMANA?", "", _texto_plano(cl["texto"]), ""]
-    plano += [f"Ver el Dolarómetro: {TABLERO}", "", "Fundar · Buenos Aires, Argentina"]
+    plano += [f"Ver el Termómetro cambiario: {TABLERO}", "", "Fundar · Buenos Aires, Argentina"]
     m.set_content("\n".join(plano))
 
     icono_cid, graf_cid = make_msgid(domain="fund.ar"), make_msgid(domain="fund.ar")
@@ -230,7 +230,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
   <img src="cid:{icono_cid[1:-1]}" alt="Fundar" width="40" style="display:block;border:0;margin:0 auto"></td></tr>
 <tr><td align="center" style="padding:28px 12px 32px">
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%">
-  <tr><td><h1 style="{p};font-size:19px;font-weight:700;color:{INK}">Dolarómetro</h1>
+  <tr><td><h1 style="{p};font-size:19px;font-weight:700;color:{INK}">Termómetro cambiario</h1>
     <p style="{p};font-size:12px;font-weight:700;line-height:1.5;color:{INK};margin-top:14px">{html.escape(intro)}</p>
     <p style="{p};font-size:11.5px;line-height:1.55;color:{INK2};margin-top:10px">El Índice de Dolarización resume 13 indicadores del mercado de cambios, las reservas, la tasa en pesos, la devaluación esperada en futuros, los depósitos en dólares y la deuda en un termómetro, en grados: entre 36 y 37,5 °C es lo normal. Se calcula todos los días con datos del BCRA, Ámbito, ArgentinaDatos, A3 Mercados y la Secretaría de Finanzas.</p></td></tr>
   <tr><td style="padding:34px 0 18px"><h2 style="{p};font-size:16px;font-weight:700;color:{INK}">¿Qué nos dice la última semana ({html.escape(semana)})?</h2></td></tr>
@@ -238,7 +238,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
   {texto_html}
   {graf_html}
   <tr><td align="center" style="padding:26px 0 0">
-    <a href="{TABLERO}" style="display:inline-block;font-family:{FUENTE};font-size:11px;color:{INK};text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:9px 38px;background:#F4F3EE">Ver → Dolarómetro</a></td></tr>
+    <a href="{TABLERO}" style="display:inline-block;font-family:{FUENTE};font-size:11px;color:{INK};text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:9px 38px;background:#F4F3EE">Ver → Termómetro cambiario</a></td></tr>
 </table></td></tr>
 <tr><td align="center" style="background:#000000;padding:22px 12px 20px">
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%"><tr>
@@ -246,7 +246,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
     <a href="https://fund.ar" style="color:#FFFFFF;font-size:10px">fund.ar</a></td>
   <td valign="bottom" align="right" style="font-family:{FUENTE};font-size:10px;line-height:1.8">
     <a href="mailto:{SUSCRIPCION}?subject=Preferencias%20del%20Dolar%C3%B3metro" style="color:#FFFFFF">Cambiar mis preferencias.</a><br>
-    <a href="{baja}" style="color:#FFFFFF">Dejar de recibir el Dolarómetro.</a></td>
+    <a href="{baja}" style="color:#FFFFFF">Dejar de recibir el Termómetro cambiario.</a></td>
 </tr></table></td></tr>
 </table></body></html>"""
     m.add_alternative(cuerpo, subtype="html")
@@ -259,7 +259,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
 
 
 # ---------------------------------------------------------------------------
-# "El Dolarómetro, explicado fácil": la misma pieza del botón del tablero,
+# "El Termómetro cambiario, explicado fácil": la misma pieza del botón del tablero,
 # maquetada para mail (tablas e estilos en línea).
 # ---------------------------------------------------------------------------
 VOCES = [
@@ -289,7 +289,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
     p = f"font-family:{FUENTE};margin:0"
     txt = f"{p};font-size:13px;line-height:1.6;color:{INK2}"
     m = EmailMessage()
-    m["Subject"] = "El Dolarómetro, explicado fácil"
+    m["Subject"] = "El Termómetro cambiario, explicado fácil"
     m["From"] = remitente
     m["To"] = ", ".join(para)
 
@@ -328,8 +328,8 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
   <img src="cid:{icono_cid[1:-1]}" alt="Fundar" width="40" style="display:block;border:0;margin:0 auto"></td></tr>
 <tr><td align="center" style="padding:28px 12px 32px">
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%">
-  <tr><td><p style="{p};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:{MUTED}">Dolarómetro · Fundar</p>
-    <h1 style="{p};font-size:21px;font-weight:700;color:{INK};margin-top:6px">El Dolarómetro, explicado fácil</h1></td></tr>
+  <tr><td><p style="{p};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:{MUTED}">Termómetro cambiario · Fundar</p>
+    <h1 style="{p};font-size:21px;font-weight:700;color:{INK};margin-top:6px">El Termómetro cambiario, explicado fácil</h1></td></tr>
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Qué es</h2>
     <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de las ganas de pasarse al dólar</b>. Se lee como la temperatura del cuerpo: entre 36 y 37,5 °C todo está normal; arriba de 37,5 hay fiebre, es decir, cada vez más gente quiere sacarse los pesos de encima; abajo de 36 hay calma.</p></td></tr>
   {hoy}
@@ -340,7 +340,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
   {bloques}
   <tr><td style="padding:10px 0 0"><p style="{txt}">No mira un día suelto: hace el <b style="color:{INK}">promedio del último mes</b>, para que un día raro no lo vuelva loco. Y cada señal se compara con lo que pasó en los <b style="color:{INK}">dos años anteriores</b>: si algo se mueve mucho más que de costumbre, pesa más.</p></td></tr>
   <tr><td align="center" style="padding:26px 0 0">
-    <a href="{TABLERO}" style="display:inline-block;font-family:{FUENTE};font-size:11px;color:{INK};text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:9px 38px;background:#F4F3EE">Ver → Dolarómetro</a></td></tr>
+    <a href="{TABLERO}" style="display:inline-block;font-family:{FUENTE};font-size:11px;color:{INK};text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:9px 38px;background:#F4F3EE">Ver → Termómetro cambiario</a></td></tr>
 </table></td></tr>
 <tr><td align="center" style="background:#000000;padding:22px 12px 20px">
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%"><tr>
@@ -357,7 +357,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
         plano.append(nombre.upper())
         plano += [f"- {t}: {'sube' if s_ else 'baja'} ({q})" for t, s_, q in items]
         plano.append("")
-    plano += [f"Ver el Dolarómetro: {TABLERO}", "", "Fundar · Buenos Aires, Argentina"]
+    plano += [f"Ver el Termómetro cambiario: {TABLERO}", "", "Fundar · Buenos Aires, Argentina"]
     m.set_content("\n".join(plano))
     m.add_alternative(cuerpo, subtype="html")
     if ICONO.exists():
@@ -366,7 +366,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
 
 
 def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None) -> EmailMessage:
-    """Mailing interno de Fundar: presenta el Dolarómetro y pide feedback."""
+    """Mailing interno de Fundar: presenta el Termómetro cambiario y pide feedback."""
     d = json.loads((datos or config.OUTPUT_JSON).read_text(encoding="utf-8"))
     h = d.get("headline") or {}
     pesos = {k: b.get("weight") for k, b in (d.get("ipd", {}).get("blocks") or {}).items()}
@@ -380,12 +380,12 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
     hoy = (f" Hoy marca {b(_signo(h['indice']))}: zona {html.escape(_tramo(h['indice']).lower())}." if h.get("indice") is not None else "")
     pc = lambda k: f"{round((pesos.get(k) or 0) * 100):.0f}%"
     m = EmailMessage()
-    m["Subject"] = "[Borrador para el mailing] Les presentamos el Dolarómetro (y necesitamos que lo rompan)"
+    m["Subject"] = "[Borrador para el mailing] Les presentamos el Termómetro cambiario (y necesitamos que lo rompan)"
     m["From"] = remitente
     m["To"] = ", ".join(para)
     cuerpo_txt = f"""
 <p style="{txt};margin-top:0">Hace unos meses nos hicimos una pregunta simple: ¿cómo sabemos si hay presión sobre el peso? La respuesta rápida es "miren el dólar". Pero en Argentina el precio del dólar cuenta sólo una parte de la historia. Puede estar quietito mientras el Banco Central vende reservas, sube la tasa o da cobertura para que nadie corra. Es como mirar el agua que sale de una represa para saber cuánta hay detrás.</p>
-<p style="{txt}">Así nació el {b("Dolarómetro")}, un monitor que se actualiza todos los días y que queremos lanzar en breve. Antes de mostrarlo afuera, queremos que lo miren ustedes.</p>
+<p style="{txt}">Así nació el {b("Termómetro cambiario")}, un monitor que se actualiza todos los días y que queremos lanzar en breve. Antes de mostrarlo afuera, queremos que lo miren ustedes.</p>
 <h2 style="{h2}">¿Qué es?</h2>
 <p style="{txt}">Un termómetro de las ganas de pasarse al dólar. Junta {n} indicadores y los resume en una temperatura, como la del cuerpo: entre 36 y 37,5 °C está todo normal; arriba de 37,5 hay fiebre, o sea, cada vez más gente quiere sacarse los pesos de encima; abajo de 36, calma.{hoy}</p>
 <h2 style="{h2}">¿Qué mira?</h2>
@@ -416,11 +416,11 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
   <img src="cid:{icono_cid[1:-1]}" alt="Fundar" width="40" style="display:block;border:0;margin:0 auto"></td></tr>
 <tr><td align="center" style="padding:28px 12px 32px">
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%">
-  <tr><td><p style="{p};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:{MUTED}">Fundar · Dolarómetro</p>
-    <h1 style="{p};font-size:21px;font-weight:700;line-height:1.25;color:{INK};margin:6px 0 18px">Les presentamos el Dolarómetro (y necesitamos que lo rompan)</h1>
+  <tr><td><p style="{p};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:{MUTED}">Fundar · Termómetro cambiario</p>
+    <h1 style="{p};font-size:21px;font-weight:700;line-height:1.25;color:{INK};margin:6px 0 18px">Les presentamos el Termómetro cambiario (y necesitamos que lo rompan)</h1>
     {cuerpo_txt}</td></tr>
   <tr><td align="center" style="padding:28px 0 0">
-    <a href="{TABLERO}" style="display:inline-block;font-family:{FUENTE};font-size:12px;color:{INK};text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:10px 40px;background:#F4F3EE">Entrar al Dolarómetro →</a></td></tr>
+    <a href="{TABLERO}" style="display:inline-block;font-family:{FUENTE};font-size:12px;color:{INK};text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:10px 40px;background:#F4F3EE">Entrar al Termómetro cambiario →</a></td></tr>
 </table></td></tr>
 <tr><td align="center" style="background:#000000;padding:22px 12px 20px">
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%"><tr>
@@ -431,7 +431,7 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
     plano = re.sub(r"<li[^>]*>", "- ", cuerpo_txt)
     plano = re.sub(r"</(p|h2|li|ul)>", "\n\n", plano)
     plano = html.unescape(re.sub(r"<[^>]+>", "", plano))
-    plano = re.sub(r"\n{3,}", "\n\n", plano).strip() + f"\n\nEntrar al Dolarómetro: {TABLERO}\n"
+    plano = re.sub(r"\n{3,}", "\n\n", plano).strip() + f"\n\nEntrar al Termómetro cambiario: {TABLERO}\n"
     m.set_content(plano)
     m.add_alternative(cuerpo, subtype="html")
     if ICONO.exists():
@@ -510,7 +510,7 @@ def main() -> None:
     if a.pieza in ("facil", "invitacion"):
         log.info("%s enviado a %d destinatarios.", "Explicado fácil" if a.pieza == "facil" else "Mailing de presentación", len(para))
         return
-    log.info("Dolarómetro de la semana enviado a %d destinatarios.", len(para))
+    log.info("Termómetro cambiario de la semana enviado a %d destinatarios.", len(para))
     if fecha and len(para) >= MINIMO_LISTA:
         registrar_envio(fecha)
 

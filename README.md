@@ -1,4 +1,4 @@
-# Dolarómetro (Argentina)
+# Termómetro cambiario (Argentina)
 
 Tablero diario de Fundar para seguir la presión cambiaria y la dolarización
 de portafolios en Argentina. Su eje es el **Índice de Dolarización (ID)**, una
@@ -218,7 +218,7 @@ componentes, suavizado y tramos del índice, y eventos.
 
 ## Referencias
 
-El Dolarómetro adapta a la economía bimonetaria argentina el índice de presión
+El Termómetro cambiario adapta a la economía bimonetaria argentina el índice de presión
 cambiaria (*exchange market pressure*, EMP).
 
 **Índices de presión cambiaria: origen y definición**
@@ -231,7 +231,7 @@ cambiaria (*exchange market pressure*, EMP).
 
 **Ponderación, medición y comparaciones entre países**
 
-- Pentecost, E. J., Van Hooydonk, C. y Van Poeck, A. (2001). “Measuring and Estimating Exchange Market Pressure in the EU”. *Journal of International Money and Finance*, 20(3), 401–418. (Pondera los componentes con componentes principales, como el Dolarómetro.)
+- Pentecost, E. J., Van Hooydonk, C. y Van Poeck, A. (2001). “Measuring and Estimating Exchange Market Pressure in the EU”. *Journal of International Money and Finance*, 20(3), 401–418. (Pondera los componentes con componentes principales, como el Termómetro cambiario.)
 - Tanner, E. (2001). “Exchange Market Pressure and Monetary Policy: Asia and Latin America in the 1990s”. *IMF Staff Papers*, 47(3), 311–333.
 - Klaassen, F. y Jager, H. (2011). “Definition-Consistent Measurement of Exchange Market Pressure”. *Journal of International Money and Finance*, 30(1), 74–95.
 - Patnaik, I., Felman, J. y Shah, A. (2017). “An Exchange Market Pressure Measure for Cross Country Analysis”. *Journal of International Money and Finance*, 73, 62–77.

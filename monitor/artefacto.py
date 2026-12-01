@@ -45,8 +45,8 @@ def armar(variante: str, salida: Path) -> Path:
     # se ven en la versión de claude.ai, que usa el equipo.
     t = t.replace(" hidden data-interno", " data-interno")
     if v["titulo"]:
-        t = t.replace("<title>Dolarómetro</title>", f"<title>Dolarómetro ({v['corto']})</title>", 1)
-        t = t.replace("<h1>Dolarómetro</h1>", f"<h1>Dolarómetro · {v['titulo']}</h1>", 1)
+        t = t.replace("<title>Termómetro cambiario</title>", f"<title>Termómetro cambiario ({v['corto']})</title>", 1)
+        t = t.replace("<h1>Termómetro cambiario</h1>", f"<h1>Termómetro cambiario · {v['titulo']}</h1>", 1)
     if v.get("aviso"):
         t = t.replace('<div id="banner" class="card empty"></div>',
                       '<div id="banner" class="card empty"></div>\n  <div class="card" style="margin-bottom:16px;border-left:4px solid #C6BF93;font-size:14px">'

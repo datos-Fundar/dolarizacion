@@ -729,7 +729,7 @@ def test_mail_de_las_claves(tmp_path):
         "items": [{"titular": "Aumenta la presión sobre el peso.", "bajada": "El termómetro subió 0,3 °C."}]}}), encoding="utf-8")
     m = enviar.armar_mensaje("yo@fund.ar", ["a@x.com", "b@y.com"], datos)
     assert "26 al 30 de octubre" in m["Subject"] and m["Bcc"] == "a@x.com, b@y.com"
-    assert m["Subject"].startswith("Dolarómetro")
+    assert m["Subject"].startswith("Termómetro cambiario")
     msg = email.message_from_bytes(bytes(m))
     partes = {p.get_content_type(): p for p in msg.walk()}
     plano = partes["text/plain"].get_payload(decode=True).decode()
@@ -738,7 +738,7 @@ def test_mail_de_las_claves(tmp_path):
     assert "Semana tranquila." in plano
     h = partes["text/html"].get_payload(decode=True).decode()
     assert "<b>tranquila</b>" in h and "elibman36.github.io/dolarizacion" in h
-    assert "application/pdf" not in partes and "image/png" in partes and "Ver → Dolarómetro" in h
+    assert "application/pdf" not in partes and "image/png" in partes and "Ver → Termómetro cambiario" in h
 
 
 def test_tope_de_peso_por_componente():

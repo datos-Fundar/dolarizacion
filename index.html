@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dolarómetro</title>
+<title>Termómetro cambiario</title>
 <meta name="description" content="Seguimiento diario de la presión cambiaria y la dolarización de portafolios en Argentina: Índice de Dolarización (ID) y sus componentes.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
 <style>
@@ -259,9 +259,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       <img class="logo-fundar" alt="Fundar" src="data:image/png;base64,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">
       <div class="titulos">
         <span class="eyebrow">Monitor diario</span>
-        <h1>Dolarómetro</h1>
+        <h1>Termómetro cambiario</h1>
         <p class="sub" id="sub">¿Qué tan fuerte es la presión sobre el peso? ¿Qué señales da la economía sobre la demanda de dólares?</p>
-        <p class="lead">El Dolarómetro de Fundar reúne 13 indicadores para entender la evolución de la presión cambiaria y las decisiones de cobertura en dólares en la Argentina. Se actualiza todos los días.</p>
+        <p class="lead">El Termómetro cambiario de Fundar reúne 13 indicadores para entender la evolución de la presión cambiaria y las decisiones de cobertura en dólares en la Argentina. Se actualiza todos los días.</p>
       </div>
     </div>
     <div class="controls">
@@ -305,7 +305,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="hero">
     <div class="card" id="hero">
       <span class="eyebrow"><b>01</b>Los principales indicadores</span>
-      <h2>Termómetro cambiario<span class="ayuda" tabindex="0" data-tip="Técnicamente, un índice de presión cambiaria: resume 13 indicadores y se lee como la temperatura del cuerpo. Entre 36 y 37,5 °C es neutral; de 37,5 a 39 °C hay presión hacia la depreciación del peso (fiebre) y arriba de 39 °C, presión fuerte. Debajo de 36 °C hay alivio.">?</span></h2>
+      <h2>La temperatura de hoy<span class="ayuda" tabindex="0" data-tip="Técnicamente, un índice de presión cambiaria: resume 13 indicadores y se lee como la temperatura del cuerpo. Entre 36 y 37,5 °C es neutral; de 37,5 a 39 °C hay presión hacia la depreciación del peso (fiebre) y arriba de 39 °C, presión fuerte. Debajo de 36 °C hay alivio.">?</span></h2>
       <div class="hero-main">
         <div class="hero-izq">
           <div class="hero-top">
@@ -321,9 +321,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       <div class="hero-fecha" id="hero-kv"></div>
       <p class="hero-revision"><b>Datos sujetos a revisión.</b> Las fuentes corrigen sus datos y el índice se recalcula con toda la historia en cada actualización, así que los valores pasados pueden cambiar. <a href="#" id="rev-anexo">Más en la metodología</a>.</p>
     </div>
-    <div class="card" id="g-indice" data-chart="c-idx" data-titulo="Termómetro cambiario (°C)" data-nota="Entre 36 y 37,5 °C es neutral; arriba, presión depreciatoria (fiebre); abajo, alivio.">
+    <div class="card" id="g-indice" data-chart="c-idx" data-titulo="Evolución de la temperatura (°C)" data-nota="Entre 36 y 37,5 °C es neutral; arriba, presión depreciatoria (fiebre); abajo, alivio.">
       <div class="card-head">
-        <h2>Evolución del termómetro (°C)</h2>
+        <h2>Evolución de la temperatura</h2>
         <div class="controls">
           <div class="seg" id="idx-freq" role="group" aria-label="Frecuencia del gráfico">
             <button data-f="d" aria-pressed="true">Diario</button><button data-f="w">Semanal</button><button data-f="m">Mensual</button>
@@ -461,7 +461,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 </div>
 
 <dialog id="facil" class="anexo facil" aria-labelledby="facil-t">
-  <div class="anexo-head"><h2 id="facil-t">El Dolarómetro, explicado fácil</h2><button class="btn" id="facil-cerrar" aria-label="Cerrar">Cerrar</button></div>
+  <div class="anexo-head"><h2 id="facil-t">El Termómetro cambiario, explicado fácil</h2><button class="btn" id="facil-cerrar" aria-label="Cerrar">Cerrar</button></div>
   <h3>Qué es</h3>
   <p>Es un <b>termómetro de las ganas de pasarse al dólar</b>. Se lee como la temperatura del cuerpo: entre 36 y 37,5 °C todo está normal; arriba de 37,5 hay fiebre, es decir, cada vez más gente quiere sacarse los pesos de encima; abajo de 36 hay calma.</p>
   <div class="hoy" id="facil-hoy"></div>
@@ -489,7 +489,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <p class="note" id="pesos-nota"></p>
     <p><b>Datos sujetos a revisión.</b> Las fuentes oficiales y de mercado corrigen datos con el tiempo, y el índice se recalcula con toda la historia en cada actualización. Por eso los valores pasados pueden cambiar: en general, una o dos décimas de grado, y más cuando se corrige un error en una fuente o en cómo se lee. Conviene leer el índice por su tendencia y por su zona (alivio, neutral o presión) más que por sus decimales.</p>
     <h3 style="margin-top:18px">Referencias</h3>
-    <p>El Dolarómetro adapta a la economía bimonetaria argentina el <i>índice de presión cambiaria</i> (<i>exchange market pressure</i>, EMP): la presión sobre una moneda se mide sumando la depreciación con lo que la contiene (la pérdida de reservas y la suba de tasas), cada uno normalizado por su volatilidad. Estos son los trabajos en los que se apoya.</p>
+    <p>El Termómetro cambiario adapta a la economía bimonetaria argentina el <i>índice de presión cambiaria</i> (<i>exchange market pressure</i>, EMP): la presión sobre una moneda se mide sumando la depreciación con lo que la contiene (la pérdida de reservas y la suba de tasas), cada uno normalizado por su volatilidad. Estos son los trabajos en los que se apoya.</p>
     <p class="ref-g"><b>Índices de presión cambiaria: origen y definición</b></p><ul class="refs">
       <li>Girton, L. y Roper, D. (1977). “A Monetary Model of Exchange Market Pressure Applied to the Postwar Canadian Experience”. <i>American Economic Review</i>, 67(4), 537–548.</li>
       <li>Weymark, D. N. (1995). “Estimating Exchange Market Pressure and the Degree of Exchange Market Intervention for Canada”. <i>Journal of International Economics</i>, 39(3–4), 273–295.</li>
@@ -498,7 +498,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       <li>Sachs, J., Tornell, A. y Velasco, A. (1996). “Financial Crises in Emerging Markets: The Lessons from 1995”. <i>Brookings Papers on Economic Activity</i>, 1996(1), 147–215.</li>
     </ul>
     <p class="ref-g"><b>Ponderación, medición y comparaciones entre países</b></p><ul class="refs">
-      <li>Pentecost, E. J., Van Hooydonk, C. y Van Poeck, A. (2001). “Measuring and Estimating Exchange Market Pressure in the EU”. <i>Journal of International Money and Finance</i>, 20(3), 401–418. (Pondera los componentes con componentes principales, como el Dolarómetro.)</li>
+      <li>Pentecost, E. J., Van Hooydonk, C. y Van Poeck, A. (2001). “Measuring and Estimating Exchange Market Pressure in the EU”. <i>Journal of International Money and Finance</i>, 20(3), 401–418. (Pondera los componentes con componentes principales, como el Termómetro cambiario.)</li>
       <li>Tanner, E. (2001). “Exchange Market Pressure and Monetary Policy: Asia and Latin America in the 1990s”. <i>IMF Staff Papers</i>, 47(3), 311–333.</li>
       <li>Klaassen, F. y Jager, H. (2011). “Definition-Consistent Measurement of Exchange Market Pressure”. <i>Journal of International Money and Finance</i>, 30(1), 74–95.</li>
       <li>Patnaik, I., Felman, J. y Shah, A. (2017). “An Exchange Market Pressure Measure for Cross Country Analysis”. <i>Journal of International Money and Finance</i>, 73, 62–77.</li>
@@ -822,7 +822,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
   function textoClaves() {
     const cl = DATA.claves;
-    return `Dolarómetro de Fundar · Las claves de la semana del ${cl.semana_txt}\n\n` +
+    return `Termómetro cambiario de Fundar · Las claves de la semana del ${cl.semana_txt}\n\n` +
       (cl.noticias || []).concat(cl.items).map((it) => `• ${it.titular} ${it.bajada}`).join("\n") + `\n\n${PUBLICO}`;
   }
 
@@ -1458,7 +1458,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const lh = 44, lw = logo.width * lh / logo.height;
     ctx.drawImage(logo, 40, 26, lw, lh);
     ctx.fillStyle = "#F2F2F2"; ctx.font = `700 22px ${MARCA.f}`; ctx.textAlign = "right";
-    ctx.fillText("Dolarómetro", W - 40, 46);
+    ctx.fillText("Termómetro cambiario", W - 40, 46);
     ctx.fillStyle = "#BDBDBD"; ctx.font = `400 16px ${MARCA.f}`;
     ctx.fillText(`Datos al ${fechaLarga(DATA.headline.date)}`, W - 40, 70);
     ctx.textAlign = "left";
@@ -1496,7 +1496,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const logo = await cargarImg(document.querySelector(".logo-fundar").src);
     const lh = 64; ctx.drawImage(logo, M, 58, logo.width * lh / logo.height, lh);
     ctx.textAlign = "right"; ctx.fillStyle = "#F2F2F2"; ctx.font = `700 30px ${MARCA.f}`;
-    ctx.fillText("Dolarómetro", W - M, 92);
+    ctx.fillText("Termómetro cambiario", W - M, 92);
     ctx.fillStyle = "#BDBDBD"; ctx.font = `400 22px ${MARCA.f}`; ctx.fillText("fund.ar", W - M, 126);
     ctx.textAlign = "left";
     let y = 180 + 76;
@@ -1576,7 +1576,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   }
   document.querySelectorAll("[data-csv]").forEach((b) => b.addEventListener("click", () => {
     if (!DATA) return;
-    guardar(new Blob([csvTodo()], { type: "text/csv;charset=utf-8" }), `fundar-dolarometro-datos-${fechaArch()}.csv`);
+    guardar(new Blob([csvTodo()], { type: "text/csv;charset=utf-8" }), `fundar-termometro-cambiario-datos-${fechaArch()}.csv`);
   }));
   // Cajita de suscripción: el sitio es estático, así que arma el mail de alta
   // (con la dirección que escribió la persona) y abre su programa de correo.
@@ -1585,8 +1585,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const inp = document.getElementById("suscribir-mail"), msg = document.getElementById("suscribir-msg");
     const mail = inp.value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.textContent = "Revisá la dirección: parece que le falta algo."; inp.focus(); return; }
-    location.href = `mailto:${SUSCRIPCION}?subject=${encodeURIComponent("Suscripción a las claves semanales del Dolarómetro")}` +
-      `&body=${encodeURIComponent(`Hola, quiero recibir las claves semanales del Dolarómetro en esta dirección: ${mail}\n\nNombre:\nOrganización:`)}`;
+    location.href = `mailto:${SUSCRIPCION}?subject=${encodeURIComponent("Suscripción a las claves semanales del Termómetro cambiario")}` +
+      `&body=${encodeURIComponent(`Hola, quiero recibir las claves semanales del Termómetro cambiario en esta dirección: ${mail}\n\nNombre:\nOrganización:`)}`;
     msg.textContent = "Se abrió tu correo con el pedido de alta listo: sólo falta enviarlo. ¡Gracias!";
   });
 
@@ -1594,9 +1594,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     ["lnk-suscribir", "claves-suscribir"].forEach((id) => {
       const sus = document.getElementById(id);
       sus.hidden = false;
-      sus.href = `mailto:${SUSCRIPCION}?subject=${encodeURIComponent("Suscripción a las claves semanales del Dolarómetro")}&body=${encodeURIComponent("Hola, quiero recibir las claves semanales del Dolarómetro.\n\nNombre:\nOrganización:")}`;
+      sus.href = `mailto:${SUSCRIPCION}?subject=${encodeURIComponent("Suscripción a las claves semanales del Termómetro cambiario")}&body=${encodeURIComponent("Hola, quiero recibir las claves semanales del Termómetro cambiario.\n\nNombre:\nOrganización:")}`;
     });
-    document.getElementById("cita").innerHTML = `<b>Cómo citar:</b> Fundar (${(DATA.headline.date || "").slice(0, 4)}). <i>Dolarómetro</i>. Datos al ${fechaLarga(DATA.headline.date)}. ${PUBLICO}`;
+    document.getElementById("cita").innerHTML = `<b>Cómo citar:</b> Fundar (${(DATA.headline.date || "").slice(0, 4)}). <i>Termómetro cambiario</i>. Datos al ${fechaLarga(DATA.headline.date)}. ${PUBLICO}`;
   }
 
   window.addEventListener("resize", () => charts.forEach((c) => c.resize()));
