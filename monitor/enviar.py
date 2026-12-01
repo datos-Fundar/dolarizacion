@@ -342,8 +342,10 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Qué es</h2>
     <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de las ganas de pasarse al dólar</b>. Va de −10 a +10. Si da 0, todo está normal. Si sube, cada vez más gente quiere sacarse los pesos de encima. Si baja, hay calma.</p></td></tr>
   {hoy}
-  <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Cómo funciona: 14 ladrillitos</h2>
-    <p style="{txt};margin-top:6px">Mira 14 señales todos los días. Cada una es un ladrillito que sube el termómetro o lo baja; si pasa lo contrario de lo que dice el ladrillito, empuja para el otro lado. Están agrupadas en tres subíndices:</p></td></tr>
+  <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Cómo funciona: un coro de 14 voces</h2>
+    <p style="{txt};margin-top:6px">Mira 14 señales todos los días. Pensalas como un coro: cada señal es una voz que, según lo que pase, empuja el termómetro para arriba o para abajo (y si pasa lo contrario de lo que dice la tarjeta, empuja para el otro lado).</p>
+    <p style="{txt};margin-top:10px">Para saber qué canta un coro no alcanza con escuchar una voz suelta: importa lo que canta la mayoría a la vez. Por eso las señales que se mueven junto con las demás pesan más, y las que van por su cuenta, o desafinan, pesan menos. Así, un dato raro de un día no cambia la canción. El nombre técnico de esta forma de ponderar es <b style="color:{INK}">componentes principales</b>.</p>
+    <p style="{txt};margin-top:10px">Las voces están agrupadas en tres cuerdas, los subíndices:</p></td></tr>
   {bloques}
   <tr><td style="padding:10px 0 0"><p style="{txt}">No mira un día suelto: hace el <b style="color:{INK}">promedio del último mes</b>, para que un día raro no lo vuelva loco. Y cada señal se compara con lo que pasó en los <b style="color:{INK}">dos años anteriores</b>: si algo se mueve mucho más que de costumbre, pesa más.</p></td></tr>
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Por qué importa ahora</h2>
@@ -362,7 +364,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
              "Es un termómetro de las ganas de pasarse al dólar. Va de −10 a +10. Si da 0, todo está normal. Si sube, cada vez más gente quiere sacarse los pesos de encima. Si baja, hay calma.", ""]
     if h.get("indice") is not None:
         plano += [f"Hoy marca {_signo(h['indice'])} ({_tramo(h['indice']).lower()}).", ""]
-    plano += ["CÓMO FUNCIONA: 14 LADRILLITOS", ""]
+    plano += ["CÓMO FUNCIONA: UN CORO DE 14 VOCES", "", "Cada señal es una voz que empuja el termómetro para arriba o para abajo. Las que se mueven junto con las demás pesan más; las que van por su cuenta, menos (componentes principales).", ""]
     for nombre, _, items in LADRILLOS:
         plano.append(nombre.upper())
         plano += [f"- {t}: {'sube' if s_ else 'baja'} ({q})" for t, s_, q in items]
