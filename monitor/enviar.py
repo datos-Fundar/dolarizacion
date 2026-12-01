@@ -401,7 +401,7 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
 <h2 style="{h2}">¿Para qué sirve?</h2>
 <p style="{txt}">Para ver la tormenta mientras se arma, y no cuando ya está encima. En los tres meses previos a las elecciones de octubre de 2019, 2023 y 2025, el termómetro estuvo casi siempre arriba de 65, en zona de tensión. Y 2027 es año de elecciones presidenciales. Hay mil datos sueltos y cada uno dice algo distinto; acá están todos juntos, todos los días, con reglas fijas y públicas.</p>
 <h2 style="{h2}">¿Qué más tiene?</h2>
-<p style="{txt}">Todas las semanas armamos "las claves de la semana": cuatro o cinco cosas que pasaron con el dólar, contadas en criollo, que mandamos por mail. Hay además gráficos para descargar, datos abiertos en un solo CSV y un seguimiento de las licitaciones del Tesoro y de la cobertura cambiaria.</p>
+<p style="{txt}">Armamos "las claves": cuatro o cinco cosas que pasaron con el dólar, contadas en criollo, que mandamos por mail. Hay además gráficos para descargar, datos abiertos en un solo CSV y un seguimiento de las licitaciones del Tesoro y de la cobertura cambiaria.</p>
 <h2 style="{h2}">¿Qué les pedimos?</h2>
 <p style="{txt}">Que entren, lo toqueteen y nos digan:</p>
 {ul(["qué no se entiende;", "qué le falta;", "qué les sobra;", "qué número les parece raro;", "si lo usarían, y para qué."])}
