@@ -23,7 +23,7 @@
   --s1: #1F6B4E; --s2: #ED8688; --s3: #87B2C1; --s4: #C6BF93; --s5: #9695B3; --s6: #B08968;
   --div-neg: #2E8A66; --div-pos: #C4505A; --div-mid: #E2DFD6;
   --good: #3B9E78; --warning: #C6BF93; --serious: #ED8688; --critical: #C4505A;
-  /* Escala divergente del índice (-10 a +10): verde = apreciación, rosa = depreciación */
+  /* Escala divergente del termómetro (34 a 40 °C): verde = apreciación, rosa = depreciación */
   --dv-aprec_fuerte: #1F6B4E; --dv-aprec: #6ECFA8; --dv-neutral: #B8B5AC; --dv-deprec: #ED8688; --dv-deprec_fuerte: #C4505A;
   --up-bad: #C4505A; --down-good: #2E8A66;
   --verde: #3B9E78; --verde-3: #6ECFA8; --verde-palido: #D7EBE3;
@@ -305,7 +305,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="hero">
     <div class="card" id="hero">
       <span class="eyebrow"><b>01</b>Los principales indicadores</span>
-      <h2>Termómetro cambiario<span class="ayuda" tabindex="0" data-tip="El Índice de Dolarización: resume 13 indicadores en una escala de −10 a +10. 0 es neutral; debajo hay alivio (presión hacia la apreciación del peso) y arriba, presión hacia la depreciación. La temperatura es una traducción: el tramo neutral equivale a 36–37,5 °C, la presión a 37,5–39 °C y la presión fuerte, a más de 39 °C.">?</span></h2>
+      <h2>Termómetro cambiario<span class="ayuda" tabindex="0" data-tip="Técnicamente, un índice de presión cambiaria: resume 13 indicadores y se lee como la temperatura del cuerpo. Entre 36 y 37,5 °C es neutral; de 37,5 a 39 °C hay presión hacia la depreciación del peso (fiebre) y arriba de 39 °C, presión fuerte. Debajo de 36 °C hay alivio.">?</span></h2>
       <div class="hero-main">
         <div class="hero-izq">
           <div class="hero-top">
@@ -321,9 +321,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       <div class="hero-fecha" id="hero-kv"></div>
       <p class="hero-revision"><b>Datos sujetos a revisión.</b> Las fuentes corrigen sus datos y el índice se recalcula con toda la historia en cada actualización, así que los valores pasados pueden cambiar. <a href="#" id="rev-anexo">Más en la metodología</a>.</p>
     </div>
-    <div class="card" id="g-indice" data-chart="c-idx" data-titulo="Índice de Dolarización (−10 a +10)" data-nota="0 es neutral; arriba, presión depreciatoria; abajo, alivio.">
+    <div class="card" id="g-indice" data-chart="c-idx" data-titulo="Termómetro cambiario (°C)" data-nota="Entre 36 y 37,5 °C es neutral; arriba, presión depreciatoria (fiebre); abajo, alivio.">
       <div class="card-head">
-        <h2>Evolución del índice (−10 a +10)</h2>
+        <h2>Evolución del termómetro (°C)</h2>
         <div class="controls">
           <div class="seg" id="idx-freq" role="group" aria-label="Frecuencia del gráfico">
             <button data-f="d" aria-pressed="true">Diario</button><button data-f="w">Semanal</button><button data-f="m">Mensual</button>
@@ -332,7 +332,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         </div>
       </div>
       <p class="note">Las líneas punteadas marcan elecciones y cambios de política cambiaria.</p>
-      <div class="chart tall" id="c-idx" role="img" aria-label="Índice de presión cambiaria, de −10 a +10"></div>
+      <div class="chart tall" id="c-idx" role="img" aria-label="Termómetro cambiario, en grados"></div>
     </div>
   </section>
 
@@ -342,14 +342,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <div class="card-head">
       <div><span class="eyebrow"><b>02</b>Componentes</span><h2>Qué explica el índice</h2></div>
     </div>
-    <p class="note">El dato de cada variable hoy y hace una semana, su variación y su aporte a la variación del índice (rojo, a la suba; verde, a la baja), en puntos: suman el cambio del índice. El aporte del tipo de cambio se mide contra la inflación. Todos los datos son promedios de los últimos <span class="n-prom">20</span> días hábiles, igual que el índice (en reservas y depósitos, de su variación semanal).</p>    <div class="table-wrap"><table id="contrib-tbl" class="contrib"><thead></thead><tbody></tbody></table></div>
+    <p class="note">El dato de cada variable hoy y hace una semana, su variación y su aporte a la variación del índice (rojo, a la suba; verde, a la baja), en grados: suman el cambio del termómetro. El aporte del tipo de cambio se mide contra la inflación. Todos los datos son promedios de los últimos <span class="n-prom">20</span> días hábiles, igual que el índice (en reservas y depósitos, de su variación semanal).</p>    <div class="table-wrap"><table id="contrib-tbl" class="contrib"><thead></thead><tbody></tbody></table></div>
   </section>
-  <section class="card con-tools" style="margin-bottom:16px" id="g-subindices" data-chart="c-blocks" data-titulo="Subíndices del Índice de Dolarización (−10 a +10)" data-nota="Cada subíndice en su propia escala de −10 a +10; 0 es neutral.">
+  <section class="card con-tools" style="margin-bottom:16px" id="g-subindices" data-chart="c-blocks" data-titulo="Subíndices del Termómetro cambiario (°C)" data-nota="Cada subíndice en su propio termómetro; entre 36 y 37,5 °C es neutral.">
     <span class="tools"></span>
     <span class="eyebrow"><b>03</b>Subíndices</span>
     <h2>Subíndices</h2>
-    <p class="note" id="blocks-note">Cada subíndice en su propia escala de −10 a +10, con el mismo método que el índice.</p>
-    <div class="chart" id="c-blocks" role="img" aria-label="Índice y subíndices en escala de −10 a +10"></div>
+    <p class="note" id="blocks-note">Cada subíndice en su propio termómetro, en grados, con el mismo método que el índice.</p>
+    <div class="chart" id="c-blocks" role="img" aria-label="Subíndices, en grados"></div>
   </section>
 
 
@@ -463,7 +463,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <dialog id="facil" class="anexo facil" aria-labelledby="facil-t">
   <div class="anexo-head"><h2 id="facil-t">El Dolarómetro, explicado fácil</h2><button class="btn" id="facil-cerrar" aria-label="Cerrar">Cerrar</button></div>
   <h3>Qué es</h3>
-  <p>Es un <b>termómetro de las ganas de pasarse al dólar</b>. Va de −10 a +10. Si da 0, todo está normal. Si sube, cada vez más gente quiere sacarse los pesos de encima. Si baja, hay calma.</p>
+  <p>Es un <b>termómetro de las ganas de pasarse al dólar</b>. Se lee como la temperatura del cuerpo: entre 36 y 37,5 °C todo está normal; arriba de 37,5 hay fiebre, es decir, cada vez más gente quiere sacarse los pesos de encima; abajo de 36 hay calma.</p>
   <div class="hoy" id="facil-hoy"></div>
   <h3>Cómo funciona: un coro de 13 voces</h3>
   <p>Mira 13 señales todos los días. Pensalas como un coro: cada señal es una voz que, según lo que pase, empuja el termómetro para arriba o para abajo (y si pasa lo contrario, empuja para el otro lado).</p>
@@ -478,7 +478,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <dialog id="anexo" class="anexo method" aria-labelledby="anexo-t">
   <div class="anexo-head"><h2 id="anexo-t">Anexo metodológico</h2><button class="btn" id="anexo-cerrar" aria-label="Cerrar">Cerrar</button></div>
 
-    <p>El índice mide la presión sobre el peso en una escala de −10 a +10: 0 es neutral, arriba hay presión hacia la depreciación y abajo, alivio. Cada día es el promedio de los últimos <span class="n-prom">20</span> días hábiles. Combina 13 variables en tres subíndices:</p>
+    <p>El índice mide la presión sobre el peso y se publica como un termómetro, en grados: entre 36 y 37,5 °C es neutral, arriba hay presión hacia la depreciación (fiebre) y abajo, alivio. Se calcula en una escala de −10 a +10 que se traduce a temperatura tramo por tramo (−10/−8/−3/+3/+8/+10 = 34/35/36/37,5/39/40 °C). Cada día es el promedio de los últimos <span class="n-prom">20</span> días hábiles. Combina 13 variables en tres subíndices:</p>
     <ul>
       <li><b>Presión cambiaria:</b> tipo de cambio real, su volatilidad, reservas, tasa BADLAR, y brecha MEP / oficial.</li>
       <li><b>Dolarización de portafolios:</b> devaluación implícita en futuros, futuros vendidos por el BCRA, depósitos en dólares, compras de dólares de personas humanas y financiamiento neto del Tesoro en dólar linked.</li>
@@ -487,7 +487,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <p>Las reservas, los depósitos, la tasa y el tipo de cambio real cuentan por su movimiento de los últimos 5 días hábiles; el resto, por su nivel frente a los dos años anteriores. Los pesos salen de componentes principales:</p>
     <div class="table-wrap"><table id="pesos-tbl"><thead><tr><th>Subíndice</th><th>Componente</th><th class="num">Peso en el subíndice</th><th class="num">Peso en el índice</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="pesos-nota"></p>
-    <p><b>Datos sujetos a revisión.</b> Las fuentes oficiales y de mercado corrigen datos con el tiempo, y el índice se recalcula con toda la historia en cada actualización. Por eso los valores pasados pueden cambiar: en general, entre 0,2 y 0,6 puntos, y más cuando se corrige un error en una fuente o en cómo se lee. Conviene leer el índice por su tendencia y por su zona (alivio, neutral o presión) más que por sus decimales.</p>
+    <p><b>Datos sujetos a revisión.</b> Las fuentes oficiales y de mercado corrigen datos con el tiempo, y el índice se recalcula con toda la historia en cada actualización. Por eso los valores pasados pueden cambiar: en general, una o dos décimas de grado, y más cuando se corrige un error en una fuente o en cómo se lee. Conviene leer el índice por su tendencia y por su zona (alivio, neutral o presión) más que por sus decimales.</p>
     <h3 style="margin-top:18px">Referencias</h3>
     <p>El Dolarómetro adapta a la economía bimonetaria argentina el <i>índice de presión cambiaria</i> (<i>exchange market pressure</i>, EMP): la presión sobre una moneda se mide sumando la depreciación con lo que la contiene (la pérdida de reservas y la suba de tasas), cada uno normalizado por su volatilidad. Estos son los trabajos en los que se apoya.</p>
     <p class="ref-g"><b>Índices de presión cambiaria: origen y definición</b></p><ul class="refs">
@@ -626,9 +626,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const h = DATA && DATA.headline;
     const tr = (DATA && DATA.config.tramos) || [];
     document.getElementById("facil-hoy").innerHTML = h && h.indice != null
-      ? `<span>Hoy marca</span><b>${esc(h.indice)}</b><span>${h.status_label.toLowerCase()} · es como tener ${nf(temperatura(h.indice), 1)} °C</span>` +
+      ? `<span>Hoy marca</span><b>${esc(h.indice)}</b><span>${lecturaTemp(h.indice)}</span>` +
         `<div style="flex-basis:100%"><div class="escala">${tr.map((t) => `<span style="flex:${t.to - t.from};background:var(--dv-${t.key})"></span>`).join("")}</div>` +
-        `<div class="escala-l"><span>−10 · calma</span><span>0 · normal</span><span>+10 · corrida al dólar</span></div></div>`
+        `<div class="escala-l"><span>34 °C · calma</span><span>36–37,5 °C · normal</span><span>40 °C · corrida al dólar</span></div></div>`
       : "";
     facil.showModal();
   });
@@ -733,13 +733,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     if (v1 == null || v0 == null) return "";
     const d = v1 - v0;
     if (Math.abs(d) < 0.05) return `<span class="flat">Sin cambios</span>`;
-    return `<span class="${d > 0 ? "up-bad" : "down-good"}">${d > 0 ? "↑" : "↓"} ${nf(Math.abs(d), 1)} ${chico ? "pts" : "puntos"}</span>`;
+    return `<span class="${d > 0 ? "up-bad" : "down-good"}">${d > 0 ? "↑" : "↓"} ${nf(Math.abs(d), 1)} °C</span>`;
   }
 
-  // Escala publicada del índice y los subíndices: de -10 a +10, 0 = neutral.
-  const IMIN = -10, IMAX = 10;
+  // Escala publicada del índice y los subíndices: un termómetro en grados
+  // (34 a 40 °C; 36 a 37,5 °C es neutral).
+  const IMIN = 34, IMAX = 40;
   const posEsc = (v) => Math.max(0, Math.min(100, (v - IMIN) / (IMAX - IMIN) * 100));
-  const esc = (v, dg = 1) => { if (v == null) return "–"; const r = Number(v.toFixed(dg)) === 0 ? 0 : v; return (r > 0 ? "+" : "") + nf(r, dg).replace("-", "−"); };
+  const esc = (v, dg = 1) => v == null ? "–" : `${nf(v, dg)} °C`;
 
   function renderHero() {
     const h = DATA.headline;
@@ -751,35 +752,28 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       `<span class="dot" style="background:${st.color}" aria-hidden="true">${st.icon}</span><span>${h.status_label}</span>`;
     const t = temperatura(h.indice);
     document.getElementById("hero-temp").innerHTML = t == null ? "" :
-      `Es como tener <b>${nf(t, 1)} °C</b>: ${lecturaTemp(t)}.`;
+      `${lecturaTemp(t).charAt(0).toUpperCase() + lecturaTemp(t).slice(1)}.`;
     document.getElementById("hero-termo").innerHTML = t == null ? "" : termometroSVG(t);
     // Cambio contra el dato anterior (el día hábil previo con dato).
     const xs = (DATA.ipd.indice || []).filter((x) => x[1] != null);
     const ai = xs.length > 1 ? xs[xs.length - 2] : null;
     const dd = ai && h.indice != null ? h.indice - ai[1] : null;
     document.getElementById("hero-kv").textContent = h.date
-      ? `Datos al ${fechaLarga(h.date)}.` + (dd == null ? "" : ` Contra el día hábil anterior: ${Math.abs(dd) < 0.05 ? "sin cambios" : (dd > 0 ? "+" : "−") + nf(Math.abs(dd), 1) + " puntos"}.`)
+      ? `Datos al ${fechaLarga(h.date)}.` + (dd == null ? "" : ` Contra el día hábil anterior: ${Math.abs(dd) < 0.005 ? "sin cambios" : (dd > 0 ? "+" : "−") + nf(Math.abs(dd), 2) + " °C"}.`)
       : "";
-    // Subíndices, cada uno en su escala de -10 a +10, con su cambio en la semana.
+    // Subíndices, cada uno en su termómetro, con su cambio en la semana.
     const bl = Object.entries(DATA.ipd.blocks || {}).filter(([, b]) => b.indice_last != null);
     const cols = ["--s1", "--s2", "--s3"];
     document.getElementById("hero-subs").innerHTML = bl.map(([k, b], i) =>
       `<div><div class="s-l"><i class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(${cols[i % 3]})"></i>${b.label}${ayuda(QUE_MIDE[k])}</div>` +
       `<div class="s-v">${esc(b.indice_last)}</div>` +
-      (temperatura(b.indice_last) == null ? "" : `<div class="s-t">como ${nf(temperatura(b.indice_last), 1)} °C · ${lecturaTemp(temperatura(b.indice_last), true)}</div>`) +
+      (b.indice_last == null ? "" : `<div class="s-t">${lecturaTemp(b.indice_last, true)}</div>`) +
       `<div class="s-d">${deltaSemana(b.indice_last, b.indice_7d)}</div></div>`).join("");
   }
 
-  // ---- termómetro: la escala de -10 a +10 traducida a temperatura ----------
-  // Cada tramo del índice equivale a una franja de temperatura del cuerpo, con
-  // los cortes en los umbrales de siempre (37,5 febrícula, 39 fiebre alta).
-  const TEMP_TRAMOS = [[-10, -8, 34, 35], [-8, -3, 35, 36], [-3, 3, 36, 37.5], [3, 8, 37.5, 39], [8, 10, 39, 40]];
-  function temperatura(v) {
-    if (v == null || !isFinite(v)) return null;
-    const x = Math.max(-10, Math.min(10, v));
-    const [a, b, c, d] = TEMP_TRAMOS.find(([a, b]) => x >= a && x <= b) || TEMP_TRAMOS[2];
-    return c + (x - a) / (b - a) * (d - c);
-  }
+  // ---- termómetro ----------------------------------------------------------
+  // Los datos ya vienen en grados (34 a 40 °C; ver monitor/config.py).
+  function temperatura(v) { return v == null || !isFinite(v) ? null : v; }
   function lecturaTemp(t, corto = false) {
     if (t < 35) return corto ? "frío" : "frío (mucho alivio sobre el peso)";
     if (t < 36) return corto ? "fresco" : "fresco (alivio sobre el peso)";
@@ -897,8 +891,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const fmtFecha = (d) => idxFreq === "m" ? d.slice(0, 7) + " (promedio)" : idxFreq === "w" ? `Semana del ${d}` : d;
     const c = mount("c-idx");
     const o = base();
-    o.yAxis.scale = false; o.yAxis.min = IMIN; o.yAxis.max = IMAX; o.yAxis.interval = 5;
-    o.yAxis.axisLabel = Object.assign({}, o.yAxis.axisLabel, { formatter: (v) => esc(v, 0) });
+    o.yAxis.scale = false; o.yAxis.min = IMIN; o.yAxis.max = IMAX; o.yAxis.interval = 1;
+    o.yAxis.axisLabel = Object.assign({}, o.yAxis.axisLabel, { formatter: (v) => `${v}°` });
     const tramos = DATA.config.tramos || [];
     const tramoDe = (v) => tramos.find((tr) => v >= tr.from && v < tr.to) || tramos[tramos.length - 1];
     o.tooltip.formatter = (ps) => {
@@ -914,7 +908,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       markLine: {
         symbol: "none", silent: true,
         lineStyle: { color: css("--axis"), type: "solid", width: 1 },
-        data: [{ yAxis: 0, label: { show: false } }, ...eventos(data[0][0], data[data.length - 1][0])],
+        data: [{ yAxis: 37.5, label: { show: false } }, ...eventos(data[0][0], data[data.length - 1][0])],
       },
       markArea: {
         silent: true,
@@ -943,8 +937,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     if (!keys.length) return emptyState("c-blocks", "Sin datos.");
     const c = mount("c-blocks");
     const o = base();
-    o.yAxis.scale = false; o.yAxis.min = IMIN; o.yAxis.max = IMAX; o.yAxis.interval = 5;
-    o.yAxis.axisLabel = Object.assign({}, o.yAxis.axisLabel, { formatter: (v) => esc(v, 0) });
+    o.yAxis.scale = false; o.yAxis.min = IMIN; o.yAxis.max = IMAX; o.yAxis.interval = 1;
+    o.yAxis.axisLabel = Object.assign({}, o.yAxis.axisLabel, { formatter: (v) => `${v}°` });
     o.grid.top = 36;
     o.tooltip.valueFormatter = (v) => v == null ? "–" : esc(v);
     o.legend = { top: 0, left: 0, icon: "roundRect", itemWidth: 12, itemHeight: 3, textStyle: { color: css("--ink-2"), fontSize: 12 } };
@@ -953,7 +947,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const tramos = DATA.config.tramos || [];
     o.series = keys.map((k, i) => lineSeries(DATA.ipd.blocks[k].label, cut(DATA.ipd.blocks[k].indice), cols[i % cols.length],
       Object.assign({ lineStyle: { width: 1.5, color: cols[i % cols.length] }, emphasis: { focus: "series" } }, i ? {} : {
-        markLine: { symbol: "none", silent: true, lineStyle: { color: css("--axis"), type: "solid", width: 1 }, data: [{ yAxis: 0, label: { show: false } }, ...(() => {
+        markLine: { symbol: "none", silent: true, lineStyle: { color: css("--axis"), type: "solid", width: 1 }, data: [{ yAxis: 37.5, label: { show: false } }, ...(() => {
           const d = cut(DATA.ipd.blocks[k].indice); return d.length ? eventos(d[0][0], d[d.length - 1][0]) : []; })()] },
         markArea: { silent: true, data: tramos.filter((tr) => tr.key !== "neutral").map((tr) => [
           { yAxis: tr.from, itemStyle: { color: css(`--dv-${tr.key}`), opacity: 0.07 } }, { yAxis: Math.min(tr.to, IMAX) }]) },
@@ -962,7 +956,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   }
 
   // Aporte de cada subíndice y componente hoy y su cambio en 7 o 30 días, en
-  // puntos del índice: los aportes suman el índice (la distancia al 0) y los cambios, el
+  // grados del termómetro: los aportes suman su distancia al neutral y los cambios, el
   // cambio del índice.
   function renderContrib() {
     const comps = DATA.ipd.components.filter((x) => x.puntos != null);
@@ -1045,18 +1039,18 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       }
       return `<td class="num muted">${dato(v0)}</td><td class="num">${dato(v1)}</td><td class="num">${varTxt}</td>`;
     };
-    tbl.querySelector("thead").innerHTML = `<tr><th>Subíndice y componente</th><th class="num">Hace una semana</th><th class="num">Hoy</th><th class="num">Variación</th><th class="num">Aporte a la variación del índice (pts)</th></tr>`;
+    tbl.querySelector("thead").innerHTML = `<tr><th>Subíndice y componente</th><th class="num">Hace una semana</th><th class="num">Hoy</th><th class="num">Variación</th><th class="num">Aporte a la variación del termómetro (°C)</th></tr>`;
     const filas = [];
     Object.entries(DATA.ipd.blocks).forEach(([bk, b]) => {
       const cs = comps.filter((x) => x.block === bk).sort((x, y) => (y.weight || 0) - (x.weight || 0));
       if (!cs.length) return;
       const cb = cs.reduce((t, x) => t + (x.cambio_semana || 0), 0);
       const s0 = asof(b.indice || [], dHace7), s1 = b.indice_last;
-      filas.push(`<tr class="sub"><td>${b.label}${ayuda(QUE_MIDE[bk])}</td><td class="num muted">${s0 != null ? esc(s0) : ""}</td><td class="num">${s1 != null ? esc(s1) : ""}</td><td class="num">${s0 != null && s1 != null ? sg(s1 - s0, 1) + " pts" : ""}</td>${aporte(cb, true)}</tr>`);
+      filas.push(`<tr class="sub"><td>${b.label}${ayuda(QUE_MIDE[bk])}</td><td class="num muted">${s0 != null ? esc(s0) : ""}</td><td class="num">${s1 != null ? esc(s1) : ""}</td><td class="num">${s0 != null && s1 != null ? sg(s1 - s0, 2) + " °C" : ""}</td>${aporte(cb, true)}</tr>`);
       cs.forEach((x) => filas.push(`<tr title="Dato al ${x.last_date}"><td class="comp">${nombre(x.key, x.label)}${ayuda(x.ayuda || AYUDA[ALIAS[x.key] || x.key])}</td>${fila(x.key).replace("sin dato nuevo</span>", x.cambio_semana != null && Math.abs(x.cambio_semana) >= 0.005 ? "sin dato nuevo (entra de a poco)</span>" : "sin dato nuevo</span>")}${aporte(x.cambio_semana)}</tr>`));
     });
     const di = h.indice_7d == null ? null : h.indice - h.indice_7d;
-    filas.push(`<tr class="tot"><td>Índice</td><td class="num muted">${h.indice_7d == null ? "–" : esc(h.indice_7d)}</td><td class="num">${esc(h.indice)}</td><td class="num">${di == null ? "" : sg(di, 1) + " pts"}</td>${di == null ? "<td></td>" : aporte(di, true)}</tr>`);
+    filas.push(`<tr class="tot"><td>Termómetro cambiario</td><td class="num muted">${h.indice_7d == null ? "–" : esc(h.indice_7d)}</td><td class="num">${esc(h.indice)}</td><td class="num">${di == null ? "" : sg(di, 2) + " °C"}</td>${di == null ? "<td></td>" : aporte(di, true)}</tr>`);
     tbl.querySelector("tbody").innerHTML = filas.join("");
   }
 
@@ -1516,7 +1510,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     ctx.font = `700 28px ${MARCA.f}`;
     const d = h.indice_7d == null ? null : h.indice - h.indice_7d;
     ctx.fillStyle = d == null || Math.abs(d) < 0.05 ? MARCA.ink2 : d > 0 ? "#C4505A" : "#2E8A66";
-    ctx.fillText(d == null ? "" : Math.abs(d) < 0.05 ? "Sin cambios" : `${d > 0 ? "↑" : "↓"} ${nf(Math.abs(d), 1)} puntos`, M + wn + 22, y - 44);
+    ctx.fillText(d == null ? "" : Math.abs(d) < 0.05 ? "Sin cambios" : `${d > 0 ? "↑" : "↓"} ${nf(Math.abs(d), 1)} °C`, M + wn + 22, y - 44);
     ctx.fillStyle = MARCA.ink2; ctx.font = `400 22px ${MARCA.f}`;
     ctx.fillText(`Índice de Dolarización al cierre del viernes · ${h.status_label}`, M + wn + 22, y - 10);
     y += 36;
@@ -1527,8 +1521,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     ctx.fillStyle = MARCA.page; ctx.beginPath(); ctx.arc(xm, y + 8, 19, 0, 7); ctx.fill();
     ctx.fillStyle = MARCA.ink; ctx.beginPath(); ctx.arc(xm, y + 8, 15, 0, 7); ctx.fill();
     ctx.fillStyle = MARCA.muted; ctx.font = `400 20px ${MARCA.f}`;
-    ctx.fillText("−10 · Alivio", M, y + 48); ctx.textAlign = "center"; ctx.fillText("0 · Neutral", M + ancho / 2, y + 48);
-    ctx.textAlign = "right"; ctx.fillText("+10 · Presión", W - M, y + 48); ctx.textAlign = "left";
+    ctx.fillText("34 °C · Alivio", M, y + 48); ctx.textAlign = "center"; ctx.fillText("36–37,5 °C · Neutral", M + ancho * 0.375, y + 48);
+    ctx.textAlign = "right"; ctx.fillText("40 °C · Presión", W - M, y + 48); ctx.textAlign = "left";
     y += 100;
     bloques.forEach((bq) => {
       ctx.fillStyle = MARCA.ink; ctx.fillRect(M, y, ancho, 3); y += 26 + 36;
@@ -1554,8 +1548,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   const FUERA_DEL_TABLERO = ["futuros_interes_abierto"];
   const aCSV = (filas) => "\ufeff" + filas.map((f) => f.map(celda).join(",")).join("\n") + "\n";
   function csvTodo() {
-    const cols = [["Índice de Dolarización (-10 a +10)", DATA.ipd.indice || []]];
-    Object.values(DATA.ipd.blocks).forEach((b) => cols.push([`Subíndice ${b.label} (-10 a +10)`, b.indice || []]));
+    const cols = [["Termómetro cambiario (°C)", DATA.ipd.indice || []]];
+    Object.values(DATA.ipd.blocks).forEach((b) => cols.push([`Subíndice ${b.label} (°C)`, b.indice || []]));
     Object.entries(DATA.series).forEach(([k, se]) => { if (k !== "ipd" && !FUERA_DEL_TABLERO.includes(k) && se.data) cols.push([`${nombre(k, se.label)} (${se.unit})`, se.data]); });
     // Mensuales: en el último día del mes. Licitaciones: en su fecha.
     const finDeMes = (m) => { const t = new Date(m + "-01T12:00:00Z"); t.setUTCMonth(t.getUTCMonth() + 1); t.setUTCDate(0); return t.toISOString().slice(0, 10); };

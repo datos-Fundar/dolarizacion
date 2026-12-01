@@ -7,8 +7,8 @@ argentina. Cada semana, las claves de la semana salen también por mail.
 
 > **Datos sujetos a revisión.** Las fuentes oficiales y de mercado corrigen sus
 > datos con el tiempo y el índice se recalcula con toda la historia en cada
-> actualización, así que los valores pasados pueden cambiar (en general, entre 0,2
-> y 0,6 puntos; más cuando se corrige un error en una fuente o en cómo se lee).
+> actualización, así que los valores pasados pueden cambiar (en general, una o dos
+> décimas de grado; más cuando se corrige un error en una fuente o en cómo se lee).
 Los módulos de Perú, Uruguay, Brasil, Chile, Colombia y el núcleo comparable
 siguen en el código (el monitor de dolarización financiera usa algunas de sus
 piezas), pero no se muestran en el tablero.
@@ -93,7 +93,7 @@ arma el mail sin enviarlo.
 
 Los datos están sujetos a revisión: las fuentes corrigen valores y el índice se
 recalcula con toda la historia en cada corrida, así que los valores pasados pueden
-cambiar (en general, entre 0,2 y 0,6 puntos; más cuando se corrige un error en una
+cambiar (en general, una o dos décimas de grado; más cuando se corrige un error en una
 fuente o en cómo se lee).
 
 El MEP, el CCL, el blue y el riesgo país salen de Ámbito, que fecha cada dato
@@ -180,28 +180,28 @@ El cálculo sigue estos pasos:
    (`IPD_PONDERACION = "fija"` vuelve a los pesos manuales). Si falta un
    componente, su peso se reparte entre los demás; el índice sólo se publica si
    está disponible al menos el 40% del peso.
-3. **Índice de −10 a +10.** El ID, promediado en 20 días hábiles
-   (`INDICE_SUAVIZADO` en `config.py`), se lleva a una escala de −10 a +10 con
-   la normal acumulada: Índice = 20 × Φ(ID / σ) − 10, con σ el desvío histórico
-   del ID promediado. 0 es neutral; debajo, presión apreciatoria (alivio);
-   arriba, presión depreciatoria. Tramos:
-   - −10 a −8: fuerte presión apreciatoria;
-   - −8 a −3: presión apreciatoria;
-   - −3 a +3: neutral;
-   - +3 a +8: presión depreciatoria;
-   - +8 a +10: fuerte presión depreciatoria.
+3. **Termómetro cambiario (en grados).** El ID, promediado en 20 días hábiles
+   (`INDICE_SUAVIZADO` en `config.py`), se lleva primero a una escala de −10 a
+   +10 con la normal acumulada (20 × Φ(ID / σ) − 10, con σ el desvío histórico
+   del ID promediado) y se publica como una temperatura: cada tramo se traduce
+   a una franja de grados, lineal dentro de cada tramo
+   (`INDICE_ESCALA_X` / `INDICE_ESCALA_T`). Tramos:
+   - 34 a 35 °C (−10 a −8): fuerte presión apreciatoria;
+   - 35 a 36 °C (−8 a −3): presión apreciatoria;
+   - 36 a 37,5 °C (−3 a +3): neutral (36,75 °C es el centro);
+   - 37,5 a 39 °C (+3 a +8): presión depreciatoria (fiebre);
+   - 39 a 40 °C (+8 a +10): fuerte presión depreciatoria (fiebre alta).
 
-   Hasta diciembre de 2026 el índice se publicaba de 0 a 100 con 50 como
-   neutral. Es la misma medida en otra escala: −10 a +10 = (0 a 100 − 50) / 5,
-   y los tramos son los mismos.
+   Hasta diciembre de 2026 el índice se publicó de 0 a 100 (50 neutral) y,
+   brevemente, de −10 a +10. Es la misma medida en otra escala.
 
    También se publica el percentil del ID en los últimos 2 años y el aporte de
-   cada componente en puntos del índice (los aportes suman el índice, es decir,
-   su distancia al 0). Los aportes se agrupan por subíndice y se publica también
+   cada componente en grados (los aportes suman la distancia del termómetro al
+   neutral, 36,75 °C). Los aportes se agrupan por subíndice y se publica también
    su cambio en 7 y 30 días: los cambios suman exactamente lo que se movió el
    índice, así que se puede decir qué subíndice y qué componente lo movieron.
-   Cada subíndice tiene además su propia escala de −10 a +10, calculada igual
-   que el índice.
+   Cada subíndice tiene además su propio termómetro, calculado igual que el
+   índice.
 
 Todo es configurable en `monitor/config.py`: horizonte, ventanas, pesos,
 componentes, suavizado y tramos del índice, y eventos.

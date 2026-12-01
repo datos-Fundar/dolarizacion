@@ -56,7 +56,7 @@ def revisar(d: dict, hoy: datetime | None = None) -> tuple[list[str], list[str]]
             problemas.append(f"{nombre}: repite el valor del día anterior ({datos[-1][1]}); la fuente puede estar trabada.")
     h = d.get("headline") or {}
     if h.get("indice") is not None:
-        resumen.insert(0, f"Índice de Dolarización al {h.get('date')}: {h['indice']:.1f}")
+        resumen.insert(0, f"Termómetro cambiario al {h.get('date')}: {h['indice']:.1f} °C")
     return problemas, resumen
 
 

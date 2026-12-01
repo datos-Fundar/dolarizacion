@@ -377,12 +377,12 @@ def compute_ipd(df: pd.DataFrame, blocks_cfg: dict | None = None,
 def contributions_points(comps: pd.DataFrame, blocks: pd.DataFrame, pesos: dict, ipd: pd.Series,
                          indice: pd.Series, sigma: float, blocks_cfg: dict | None = None,
                          pesos_bloques: dict | None = None) -> pd.DataFrame:
-    """Aporte de cada componente al índice, en puntos respecto del neutral (0).
+    """Aporte de cada componente al índice, en grados respecto del neutral.
 
     Cada día, el IPD es la suma de peso efectivo x z-score de cada componente
     (los pesos se renormalizan cuando falta alguno). Esos aportes se promedian
     con la misma ventana que el índice y se reparte la distancia del índice a
-    0 en proporción: los aportes suman exactamente el índice.
+    el neutral en proporción: los aportes suman exactamente índice - neutral.
     """
     if comps.empty:
         return comps
@@ -405,7 +405,7 @@ def contributions_points(comps: pd.DataFrame, blocks: pd.DataFrame, pesos: dict,
     total = suav.sum(axis=1, min_count=1)
     gap = indice - config.INDICE_NEUTRO
     # Factor puntos por desvío; cerca de 0 se usa la pendiente de la normal en 0.
-    lineal = (config.INDICE_MAX - config.INDICE_MIN) / math.sqrt(2 * math.pi) / sigma if sigma and np.isfinite(sigma) else np.nan
+    lineal = 20 * config.INDICE_PENDIENTE_NEUTRO / math.sqrt(2 * math.pi) / sigma if sigma and np.isfinite(sigma) else np.nan
     factor = (gap / total).where(total.abs() > 1e-3, lineal)
     return suav.mul(factor, axis=0).where(indice.notna())
 
@@ -513,7 +513,7 @@ def apply_max_weight_ipd(pesos: dict[str, dict[str, float]], pesos_bloques: dict
 
 
 def pressure_index(ipd: pd.Series) -> tuple[pd.Series, float]:
-    """Lleva el IPD a la escala publicada, de -10 a +10 con 0 = neutral (ver config)."""
+    """Lleva el IPD a la escala publicada, en grados (36,75 = neutral; ver config)."""
     smooth = ipd.rolling(config.INDICE_SUAVIZADO, min_periods=config.INDICE_SUAVIZADO).mean()
     sigma = config.INDICE_SIGMA or float(smooth.std())
     if not np.isfinite(sigma) or sigma <= 0:

@@ -378,9 +378,10 @@ IPD_MIN_WEIGHT_SHARE_BLOQUE = 0.0
 # Percentil del IPD dentro de su propia historia reciente (dato complementario).
 IPD_PERCENTILE_WINDOW = 504
 
-# Índice de -10 a +10: 20 * Φ(IPD suavizado / σ) - 10, con Φ la normal
-# acumulada y σ el desvío histórico del IPD suavizado. 0 = neutral; < 0 presión
-# apreciatoria (alivio); > 0 presión depreciatoria. (Hasta dic-2026 se publicaba
+# Índice: 20 * Φ(IPD suavizado / σ) - 10 (de -10 a +10), con Φ la normal
+# acumulada y σ el desvío histórico del IPD suavizado, y se publica en grados
+# (ver INDICE_ESCALA_*): 36,75 °C = neutral; menos, presión apreciatoria
+# (alivio); más, presión depreciatoria. (Hasta dic-2026 se publicaba
 # de 0 a 100 con 50 neutral: es la misma escala, x = (y - 50) / 5.) INDICE_SUAVIZADO es la cantidad de días
 # hábiles que se promedian. Con 20 el índice es el promedio del último mes:
 # cambia menos de un día a otro (sin promedio, el cambio semanal promedio era de
@@ -396,20 +397,33 @@ TASA_FUENTE = "badlar"
 LICIT_DL_VENTANA = 30
 TASA_SUAVIZADO_DIAS = 1
 INDICE_SIGMA = None  # None = desvío histórico calculado en cada corrida
-INDICE_MIN, INDICE_MAX, INDICE_NEUTRO = -10.0, 10.0, 0.0
+# Escala publicada: el "Termómetro cambiario", en grados, como la temperatura
+# del cuerpo. Se parte de la escala de -10 a +10 (20 * Φ - 10) y cada tramo se
+# lleva a una franja de temperatura, con los cortes en los umbrales de siempre:
+# -10/-8/-3/+3/+8/+10 pasan a 34/35/36/37,5/39/40 °C (lineal dentro de cada
+# tramo). 36,75 °C es el neutral (0 en la escala de -10 a +10).
+INDICE_ESCALA_X = [-10.0, -8.0, -3.0, 3.0, 8.0, 10.0]
+INDICE_ESCALA_T = [34.0, 35.0, 36.0, 37.5, 39.0, 40.0]
+INDICE_MIN, INDICE_MAX, INDICE_NEUTRO = 34.0, 40.0, 36.75
+INDICE_UNIDAD = "°C"
 INDICE_TRAMOS = [
     # (desde, hasta, clave, etiqueta) - escala divergente, de azul a rojo
-    (-10, -8, "aprec_fuerte", "Fuerte presión apreciatoria"),
-    (-8, -3, "aprec", "Presión apreciatoria"),
-    (-3, 3, "neutral", "Neutral"),
-    (3, 8, "deprec", "Presión depreciatoria"),
-    (8, 10.0001, "deprec_fuerte", "Fuerte presión depreciatoria"),
+    (34, 35, "aprec_fuerte", "Fuerte presión apreciatoria"),
+    (35, 36, "aprec", "Presión apreciatoria"),
+    (36, 37.5, "neutral", "Neutral"),
+    (37.5, 39, "deprec", "Presión depreciatoria"),
+    (39, 40.0001, "deprec_fuerte", "Fuerte presión depreciatoria"),
 ]
+# Grados por punto de la escala de -10 a +10 en el tramo neutral.
+INDICE_PENDIENTE_NEUTRO = 0.25
 
 
 def escala_indice(phi):
-    """De la normal acumulada (0 a 1) a la escala publicada (-10 a +10)."""
-    return INDICE_MIN + (INDICE_MAX - INDICE_MIN) * phi
+    """De la normal acumulada (0 a 1) a la escala publicada, en grados."""
+    import numpy as np
+    x = -10.0 + 20.0 * np.asarray(phi, dtype=float)
+    t = np.interp(x, INDICE_ESCALA_X, INDICE_ESCALA_T)
+    return float(t) if np.ndim(t) == 0 else t
 
 # ---------------------------------------------------------------------------
 # Eventos a marcar en los gráficos

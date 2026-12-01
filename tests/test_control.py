@@ -20,7 +20,7 @@ HOY = datetime(2026, 11, 28)
 def test_control_todo_en_orden():
     problemas, resumen = control.revisar(_datos(), HOY)
     assert problemas == []
-    assert resumen[0].startswith("Índice de Dolarización")
+    assert resumen[0].startswith("Termómetro cambiario")
 
 
 def test_control_detecta_problemas():
