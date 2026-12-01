@@ -43,14 +43,14 @@ def _n(v: float, dec: int = 0) -> str:
 
 
 def _puntos(v: float) -> str:
-    """Un cambio del termómetro, en grados (0,2 °C)."""
     n = round(abs(v), 1)
-    return f"{_n(n, 1)} °C" if n >= 0.1 else f"{_n(abs(v), 2)} °C"
+    txt = _n(n, 0) if n == int(n) else _n(n, 1)
+    return f"{txt} {'punto' if txt == '1' else 'puntos'}"
 
 
 def _esc(v: float) -> str:
-    """Un valor del termómetro o de un subíndice, en grados (37,3 °C)."""
-    return f"{_n(v, 1)} °C"
+    """Un valor del termómetro o de un subíndice, de 0 a 100."""
+    return f"{_n(v, 0)}/100"
 
 
 def _tramo(v: float) -> str:
@@ -146,7 +146,7 @@ def _automaticas(semana: dict) -> list[dict]:
     items = []
     d = None if i0 is None else i1 - i0
     tramo = _tramo(i1)
-    if d is None or abs(d) < 0.05:
+    if d is None or abs(d) < 1:
         tit = "La presión sobre el peso se mantiene estable"
         baj = f"El índice cerró la semana en {_esc(i1)} ({tramo}), casi igual que el viernes anterior."
     elif d < 0:
@@ -159,12 +159,12 @@ def _automaticas(semana: dict) -> list[dict]:
 
     # Lo que más movió el índice: en la dirección del cambio, si fue claro.
     comps = [(k, v) for k, v in (semana.get("componentes") or {}).items() if v is not None and v == v]
-    if d is not None and abs(d) >= 0.025:
+    if d is not None and abs(d) >= 0.5:
         comps = [(k, v) for k, v in comps if v * d > 0] or comps
     if comps:
         clave, v = max(comps, key=lambda kv: abs(kv[1]))
         textos = APENDICE_AR.get(clave)
-        if textos and abs(v) >= 0.015:
+        if textos and abs(v) >= 0.3:
             frase = textos[1] if v > 0 else textos[2]
             tit, _, resto = frase.partition(":")
             tit = tit.rstrip(".") + "."
@@ -179,13 +179,13 @@ def _automaticas(semana: dict) -> list[dict]:
     elegidos = bl[:1]
     if len(bl) > 1:
         otro = next(((k, b) for k, b in bl[1:] if (b["v1"] - config.INDICE_NEUTRO) * (bl[0][1]["v1"] - config.INDICE_NEUTRO) < 0
-                     and abs(b["v1"] - config.INDICE_NEUTRO) >= 0.5), None)
+                     and abs(b["v1"] - config.INDICE_NEUTRO) >= 10), None)
         if otro:
             elegidos.append(otro)
     for k, b in elegidos:
         v1, v0 = b["v1"], b.get("v0")
         tit = SUBINDICE[k][0 if v1 >= config.INDICE_NEUTRO else 1]
-        cambio = ("" if v0 is None or v0 != v0 or abs(v1 - v0) < 0.025
+        cambio = ("" if v0 is None or v0 != v0 or abs(v1 - v0) < 0.5
                   else f", {_puntos(v1 - v0)} {'más' if v1 > v0 else 'menos'} que la semana anterior")
         items.append({"titular": tit + ".",
                       "bajada": f"El subíndice de {b['label'].lower()} cerró en {_esc(v1)}{cambio}.",

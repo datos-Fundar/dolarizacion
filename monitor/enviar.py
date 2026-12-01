@@ -68,8 +68,8 @@ def _texto_plano(t: str) -> str:
 
 
 def _signo(v: float) -> str:
-    """Un valor del termómetro, en grados (37,3 °C)."""
-    return f"{_n(v, 1)} °C"
+    """Un valor del termómetro, de 0 a 100 (59,7)."""
+    return _n(v, 1)
 
 
 def grafico_png(d: dict, dias: int = 365) -> bytes | None:
@@ -97,7 +97,7 @@ def grafico_png(d: dict, dias: int = 365) -> bytes | None:
                                  ("deprec", "#ED8688"), ("deprec_fuerte", "#C4505A")]}
     fig = plt.figure(figsize=(4.8, 4.2), dpi=200, facecolor=BEIGE)
     fig.text(0.05, 0.95, "¿Cómo viene la presión sobre el peso?", fontsize=10.5, fontweight="bold", color=INK, va="top")
-    fig.text(0.05, 0.895, "Termómetro cambiario, en grados (36 a 37,5 °C = normal). Último año.", fontsize=8, color="#606060", va="top")
+    fig.text(0.05, 0.895, "Termómetro cambiario, de 0 a 100 (50 = neutral). Último año.", fontsize=8, color="#606060", va="top")
     fig.add_artist(plt.Line2D([0.05, 0.95], [0.86, 0.86], color="#B8B5AC", lw=0.6))
     ax = fig.add_axes([0.1, 0.2, 0.83, 0.62], facecolor=BEIGE)
     for desde, hasta, clave, _ in config.INDICE_TRAMOS:
@@ -115,8 +115,8 @@ def grafico_png(d: dict, dias: int = 365) -> bytes | None:
     ax.add_collection(LineCollection(segs, colors=[color_de(v) for v in serie.to_numpy()[1:]], linewidths=1.6))
     ax.set_xlim(0, x[-1] * 1.02 + 1)
     ax.set_ylim(config.INDICE_MIN, config.INDICE_MAX)
-    ax.set_yticks(list(range(34, 41)))
-    ax.set_yticklabels([f"{v}°" for v in range(34, 41)])
+    ax.set_yticks([0, 25, 50, 75, 100])
+
     meses = pd.date_range(serie.index[0], serie.index[-1], freq="2MS")
     ax.set_xticks([(m - serie.index[0]).days for m in meses])
     nombres = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
@@ -129,10 +129,10 @@ def grafico_png(d: dict, dias: int = 365) -> bytes | None:
     ult = serie.iloc[-1]
     ax.scatter([x[-1]], [ult], s=14, color=INK, zorder=3)
     ax.annotate(f"{serie.index[-1].day} {nombres[serie.index[-1].month - 1]}\n{_signo(ult)}", (x[-1], ult),
-                xytext=(-4, 10 if ult < 39.2 else -22), textcoords="offset points", ha="right", fontsize=7.5,
+                xytext=(-4, 10 if ult < 80 else -22), textcoords="offset points", ha="right", fontsize=7.5,
                 fontweight="bold", color=INK)
-    ax.text(0, config.INDICE_MAX - 0.15, "fiebre: presión", fontsize=6.5, color="#C4505A", va="top")
-    ax.text(0, config.INDICE_MIN + 0.15, "frío: alivio", fontsize=6.5, color="#1F6B4E", va="bottom")
+    ax.text(0, config.INDICE_MAX - 3, "presión", fontsize=6.5, color="#C4505A", va="top")
+    ax.text(0, config.INDICE_MIN + 3, "alivio", fontsize=6.5, color="#1F6B4E", va="bottom")
     fig.text(0.05, 0.085, "Fuente: elaboración propia con datos de BCRA, Ámbito, ArgentinaDatos, A3 Mercados y Secretaría de Finanzas.",
              fontsize=5.5, color="#606060")
     fig.add_artist(plt.Line2D([0.05, 0.95], [0.06, 0.06], color=INK, lw=1.6))
@@ -182,10 +182,10 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
             return "", MUTED
         if abs(dv) < 0.05:
             return "sin cambios", MUTED
-        return f"{'↑' if dv > 0 else '↓'} {_n(abs(dv), 1)} °C", "#C4505A" if dv > 0 else "#2E8A66"
+        return f"{'↑' if dv > 0 else '↓'} {_n(abs(dv), 1)} pts", "#C4505A" if dv > 0 else "#2E8A66"
 
     plano = [f"DOLARÓMETRO · LA SEMANA DEL {semana.upper()}", "",
-             intro, "", "Al cierre del viernes (36 a 37,5 °C es lo normal):"]
+             intro, "", "Al cierre del viernes (de 0 a 100; 50 es neutral):"]
     for num, nombre, dv, _ in cifras:
         plano.append(f"- {nombre}: {num} ({_delta(dv)[0] or 's/d'} frente al viernes anterior)")
     plano.append("")
@@ -207,7 +207,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
         f"<div style='{p};font-size:11px;font-weight:700;color:{INK};line-height:1.3;margin-top:6px'>{html.escape(nombre)}</div>"
         f"<div style='{p};font-size:11px;font-weight:700;color:{_delta(dv)[1]};line-height:1.3;margin-top:4px'>{_delta(dv)[0]}</div></td>"
         for num, nombre, dv, color in cifras)
-    resto_html = (f"<p style='{p};font-size:10.5px;color:{MUTED};margin-top:10px'>Al cierre del viernes, en grados: entre 36 y 37,5 °C es lo normal; "
+    resto_html = (f"<p style='{p};font-size:10.5px;color:{MUTED};margin-top:10px'>Al cierre del viernes, de 0 a 100: 50 es neutral; "
                   f"arriba hay presión sobre el peso y abajo, alivio. El cambio es contra el viernes anterior.</p>"
                   + "".join(
         f"<p style='{p};font-size:12.5px;line-height:1.55;color:{INK2};margin-top:14px'><b style='color:{INK}'>{html.escape(it['titular'])}</b> {html.escape(it['bajada'])}</p>"
@@ -232,7 +232,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%">
   <tr><td><h1 style="{p};font-size:19px;font-weight:700;color:{INK}">Termómetro cambiario</h1>
     <p style="{p};font-size:12px;font-weight:700;line-height:1.5;color:{INK};margin-top:14px">{html.escape(intro)}</p>
-    <p style="{p};font-size:11.5px;line-height:1.55;color:{INK2};margin-top:10px">El Índice de Dolarización resume 13 indicadores del mercado de cambios, las reservas, la tasa en pesos, la devaluación esperada en futuros, los depósitos en dólares y la deuda en un termómetro, en grados: entre 36 y 37,5 °C es lo normal. Se calcula todos los días con datos del BCRA, Ámbito, ArgentinaDatos, A3 Mercados y la Secretaría de Finanzas.</p></td></tr>
+    <p style="{p};font-size:11.5px;line-height:1.55;color:{INK2};margin-top:10px">El Índice de Dolarización resume 13 indicadores del mercado de cambios, las reservas, la tasa en pesos, la devaluación esperada en futuros, los depósitos en dólares y la deuda en un termómetro de 0 a 100, con 50 como neutral. Se calcula todos los días con datos del BCRA, Ámbito, ArgentinaDatos, A3 Mercados y la Secretaría de Finanzas.</p></td></tr>
   <tr><td style="padding:34px 0 18px"><h2 style="{p};font-size:16px;font-weight:700;color:{INK}">¿Qué nos dice la última semana ({html.escape(semana)})?</h2></td></tr>
   <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{cifras_html}</tr></table>{resto_html}</td></tr>
   {texto_html}
@@ -304,8 +304,8 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
                f"<span style='font-size:13px;font-weight:400;color:{INK2}'>{html.escape(_tramo(h['indice']).lower())}</span></p>"
                f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:8px'><tr>{barra}</tr></table>"
                f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:4px'><tr>"
-               f"<td style='{p};font-size:10px;color:{MUTED}'>34 °C · calma</td><td align='center' style='{p};font-size:10px;color:{MUTED}'>36–37,5 °C · normal</td>"
-               f"<td align='right' style='{p};font-size:10px;color:{MUTED}'>40 °C · corrida al dólar</td></tr></table></td></tr></table></td></tr>")
+               f"<td style='{p};font-size:10px;color:{MUTED}'>0 · calma</td><td align='center' style='{p};font-size:10px;color:{MUTED}'>50 · normal</td>"
+               f"<td align='right' style='{p};font-size:10px;color:{MUTED}'>100 · corrida al dólar</td></tr></table></td></tr></table></td></tr>")
 
     def voz(t, sube, porque):
         ef = ("<span style='color:#C4505A;font-weight:700'>↑ sube</span>" if sube
@@ -331,7 +331,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
   <tr><td><p style="{p};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:{MUTED}">Termómetro cambiario · Fundar</p>
     <h1 style="{p};font-size:21px;font-weight:700;color:{INK};margin-top:6px">El Termómetro cambiario, explicado fácil</h1></td></tr>
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Qué es</h2>
-    <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de las ganas de pasarse al dólar</b>. Se lee como la temperatura del cuerpo: entre 36 y 37,5 °C todo está normal; arriba de 37,5 hay fiebre, es decir, cada vez más gente quiere sacarse los pesos de encima; abajo de 36 hay calma.</p></td></tr>
+    <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de las ganas de pasarse al dólar</b>. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 hay fiebre, es decir, cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay calma.</p></td></tr>
   {hoy}
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Cómo funciona: un coro de 13 voces</h2>
     <p style="{txt};margin-top:6px">Mira 13 señales todos los días. Pensalas como un coro: cada señal es una voz que, según lo que pase, empuja el termómetro para arriba o para abajo (y si pasa lo contrario, empuja para el otro lado).</p>
@@ -349,7 +349,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
 </tr></table></td></tr>
 </table></body></html>"""
     plano = ["EL DOLARÓMETRO, EXPLICADO FÁCIL", "",
-             "Es un termómetro de las ganas de pasarse al dólar. Se lee como la temperatura del cuerpo: entre 36 y 37,5 °C todo está normal; arriba de 37,5 hay fiebre, es decir, cada vez más gente quiere sacarse los pesos de encima; abajo de 36 hay calma.", ""]
+             "Es un termómetro de las ganas de pasarse al dólar. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 hay fiebre, es decir, cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay calma.", ""]
     if h.get("indice") is not None:
         plano += [f"Hoy marca {_signo(h['indice'])} ({_tramo(h['indice']).lower()}).", ""]
     plano += ["CÓMO FUNCIONA: UN CORO DE 13 VOCES", "", "Cada señal es una voz que empuja el termómetro para arriba o para abajo. Las que se mueven junto con las demás pesan más; las que van por su cuenta, menos (componentes principales).", ""]
@@ -387,7 +387,7 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
 <p style="{txt};margin-top:0">Hace unos meses nos hicimos una pregunta simple: ¿cómo sabemos si hay presión sobre el peso? La respuesta rápida es "miren el dólar". Pero en Argentina el precio del dólar cuenta sólo una parte de la historia. Puede estar quietito mientras el Banco Central vende reservas, sube la tasa o da cobertura para que nadie corra. Es como mirar el agua que sale de una represa para saber cuánta hay detrás.</p>
 <p style="{txt}">Así nació el {b("Termómetro cambiario")}, un monitor que se actualiza todos los días y que queremos lanzar en breve. Antes de mostrarlo afuera, queremos que lo miren ustedes.</p>
 <h2 style="{h2}">¿Qué es?</h2>
-<p style="{txt}">Un termómetro de las ganas de pasarse al dólar. Junta {n} indicadores y los resume en una temperatura, como la del cuerpo: entre 36 y 37,5 °C está todo normal; arriba de 37,5 hay fiebre, o sea, cada vez más gente quiere sacarse los pesos de encima; abajo de 36, calma.{hoy}</p>
+<p style="{txt}">Un termómetro de las ganas de pasarse al dólar. Junta {n} indicadores y los resume en un solo número, de 0 a 100. Cerca de 50 está todo normal; arriba de 65 hay fiebre, o sea, cada vez más gente quiere sacarse los pesos de encima; abajo de 35, calma.{hoy}</p>
 <h2 style="{h2}">¿Qué mira?</h2>
 <p style="{txt}">Tres cosas, que son los tres subíndices:</p>
 {ul([b("La presión cambiaria:") + " el dólar oficial, las reservas, la tasa y la brecha.",
@@ -399,7 +399,7 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
 {ul(["ningún indicador puede empujar en contra de su sentido económico;", "ninguno pesa menos del 10% de su subíndice;", "los pesos se recalculan con cada actualización."])}
 <p style="{txt}">Arriba de todo hay un botón, "Explicado fácil", que lo cuenta sin una sola fórmula. Al lado está el anexo metodológico, con la tabla de pesos y la bibliografía, para quienes quieran ver el motor.</p>
 <h2 style="{h2}">¿Para qué sirve?</h2>
-<p style="{txt}">Para ver la tormenta mientras se arma, y no cuando ya está encima. En los tres meses previos a las elecciones de octubre de 2019, 2023 y 2025, el termómetro estuvo casi siempre arriba de 37,5 °C, en zona de fiebre. Y 2027 es año de elecciones presidenciales. Hay mil datos sueltos y cada uno dice algo distinto; acá están todos juntos, todos los días, con reglas fijas y públicas.</p>
+<p style="{txt}">Para ver la tormenta mientras se arma, y no cuando ya está encima. En los tres meses previos a las elecciones de octubre de 2019, 2023 y 2025, el termómetro estuvo casi siempre arriba de 65, en zona de fiebre. Y 2027 es año de elecciones presidenciales. Hay mil datos sueltos y cada uno dice algo distinto; acá están todos juntos, todos los días, con reglas fijas y públicas.</p>
 <h2 style="{h2}">¿Qué más tiene?</h2>
 <p style="{txt}">Todas las semanas armamos "las claves de la semana": cuatro o cinco cosas que pasaron con el dólar, contadas en criollo, que mandamos por mail. Hay además gráficos para descargar, datos abiertos en un solo CSV y un seguimiento de las licitaciones del Tesoro y de la cobertura cambiaria.</p>
 <h2 style="{h2}">¿Qué les pedimos?</h2>

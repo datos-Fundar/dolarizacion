@@ -5,7 +5,7 @@
 Pregunta: ¿dónde quedaría el índice si los datos de hoy se repitieran los
 próximos 19 días hábiles? El índice publicado es el promedio de 20 días; si
 el dato de hoy se repite 19 veces, ese promedio es el dato de hoy. Entonces
-cada día de esta versión es el índice sin promediar, llevado al termómetro (en grados) con la
+cada día de esta versión es el índice sin promediar, llevado a la escala de 0 a 100 con la
 MISMA escala que el publicado (el desvío del promedio de 20 días de cada
 serie): así un número de esta versión se lee igual que uno del publicado, y
 muestra hacia dónde tiraría el índice si nada cambiara.
@@ -28,7 +28,7 @@ DATA_DIR = config.DATA_DIR / "dia"
 
 
 def indice_del_dia(ipd: pd.Series) -> tuple[pd.Series, float]:
-    """El dato del día (sin promediar) en grados, con el desvío del promedio de
+    """El dato del día (sin promediar) en la escala de 0 a 100, con el desvío del promedio de
     20 días de la misma serie."""
     sigma = float(ipd.rolling(DIAS_PUBLICADO, min_periods=DIAS_PUBLICADO).mean().std())
     if not np.isfinite(sigma) or sigma <= 0:

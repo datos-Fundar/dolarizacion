@@ -377,7 +377,7 @@ def compute_ipd(df: pd.DataFrame, blocks_cfg: dict | None = None,
 def contributions_points(comps: pd.DataFrame, blocks: pd.DataFrame, pesos: dict, ipd: pd.Series,
                          indice: pd.Series, sigma: float, blocks_cfg: dict | None = None,
                          pesos_bloques: dict | None = None) -> pd.DataFrame:
-    """Aporte de cada componente al índice, en grados respecto del neutral.
+    """Aporte de cada componente al índice, en puntos respecto del neutral (50).
 
     Cada día, el IPD es la suma de peso efectivo x z-score de cada componente
     (los pesos se renormalizan cuando falta alguno). Esos aportes se promedian
@@ -513,7 +513,7 @@ def apply_max_weight_ipd(pesos: dict[str, dict[str, float]], pesos_bloques: dict
 
 
 def pressure_index(ipd: pd.Series) -> tuple[pd.Series, float]:
-    """Lleva el IPD a la escala publicada, en grados (36,75 = neutral; ver config)."""
+    """Lleva el IPD a la escala publicada, de 0 a 100 con 50 = neutral (ver config)."""
     smooth = ipd.rolling(config.INDICE_SUAVIZADO, min_periods=config.INDICE_SUAVIZADO).mean()
     sigma = config.INDICE_SIGMA or float(smooth.std())
     if not np.isfinite(sigma) or sigma <= 0:

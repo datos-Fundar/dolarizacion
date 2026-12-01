@@ -222,13 +222,13 @@ def test_parse_compras_personas_humanas():
 def test_pressure_index_scale():
     ipd = pd.Series([0.0] * 20 + [1.0] * 20 + [-1.0] * 20)
     indice, sigma = indicators.pressure_index(ipd)
-    assert indice.iloc[19] == pytest.approx(36.75)
-    assert indice.iloc[-1] < 36.75 < indice.iloc[39]
-    assert indice.dropna().between(34, 40).all()
-    assert indicators.status_for(36.75)[0] == "neutral"
-    assert indicators.status_for(39.5)[0] == "deprec_fuerte"
-    assert indicators.status_for(40.0)[0] == "deprec_fuerte"
-    assert indicators.status_for(34.3)[0] == "aprec_fuerte"
+    assert indice.iloc[19] == pytest.approx(50.0)
+    assert indice.iloc[-1] < 50 < indice.iloc[39]
+    assert indice.dropna().between(0, 100).all()
+    assert indicators.status_for(50.0)[0] == "neutral"
+    assert indicators.status_for(95.0)[0] == "deprec_fuerte"
+    assert indicators.status_for(100.0)[0] == "deprec_fuerte"
+    assert indicators.status_for(3.0)[0] == "aprec_fuerte"
 
 
 def test_robust_z_ignora_outliers():
@@ -367,7 +367,7 @@ def test_peru_intervencion_y_ipd():
     assert df.loc[d, "intervencion_usd"] - df.loc[idx[999], "intervencion_usd"] == pytest.approx(
         800 - (-raw["mesa_compras_netas"].iloc[1000 - peru.INTERVENCION_VENTANA]), abs=1e-6)
     out = indicators.compute_ipd(df, peru.IPD_BLOCKS, "2003-01-01")
-    assert out["indice"].dropna().between(34, 40).all()
+    assert out["indice"].dropna().between(0, 100).all()
     assert out["indice"][:"2002-12-31"].isna().all()
     assert set(out["pesos"]) == {"cambiaria", "dolarizacion"}
 
@@ -471,9 +471,9 @@ def test_subindices_suman_el_indice():
     ipd = indicators.compute_ipd(df, blocks, "2019-06-01")
     metas = {b: build._bloque_meta(b, blocks, ipd) for b in blocks}
     ind = ipd["indice"].dropna()
-    assert abs(sum(m["puntos"] for m in metas.values()) - (ind.iloc[-1] - 36.75)) < 1e-3
-    assert abs(sum(m["puntos_7d"] for m in metas.values()) - (build._last(ind, 7)[1] - 36.75)) < 1e-3
-    assert all(34 <= m["indice_last"] <= 40 for m in metas.values())
+    assert abs(sum(m["puntos"] for m in metas.values()) - (ind.iloc[-1] - 50)) < 1e-3
+    assert abs(sum(m["puntos_7d"] for m in metas.values()) - (build._last(ind, 7)[1] - 50)) < 1e-3
+    assert all(0 <= m["indice_last"] <= 100 for m in metas.values())
 
 
 def test_flujos_financieros_del_anexo():
@@ -723,18 +723,18 @@ def test_mail_de_las_claves(tmp_path):
     from monitor import enviar
     datos = tmp_path / "monitor.json"
     datos.write_text(json.dumps({"claves": {
-        "fecha": "2026-10-30", "semana_txt": "26 al 30 de octubre", "indice": 36.95, "indice_previo": 36.65,
-        "bloques": {"cambiaria": {"label": "Presión cambiaria", "v1": 37.25, "v0": 37.0}},
+        "fecha": "2026-10-30", "semana_txt": "26 al 30 de octubre", "indice": 54.0, "indice_previo": 48.0,
+        "bloques": {"cambiaria": {"label": "Presión cambiaria", "v1": 60.0, "v0": 55.0}},
         "texto": "<p>Semana <b>tranquila</b>.</p>",
-        "items": [{"titular": "Aumenta la presión sobre el peso.", "bajada": "El termómetro subió 0,3 °C."}]}}), encoding="utf-8")
+        "items": [{"titular": "Aumenta la presión sobre el peso.", "bajada": "El termómetro subió 6 puntos."}]}}), encoding="utf-8")
     m = enviar.armar_mensaje("yo@fund.ar", ["a@x.com", "b@y.com"], datos)
     assert "26 al 30 de octubre" in m["Subject"] and m["Bcc"] == "a@x.com, b@y.com"
     assert m["Subject"].startswith("Termómetro cambiario")
     msg = email.message_from_bytes(bytes(m))
     partes = {p.get_content_type(): p for p in msg.walk()}
     plano = partes["text/plain"].get_payload(decode=True).decode()
-    assert "Aumenta la presión sobre el peso." in plano and "Termómetro cambiario: 37,0 °C" in plano
-    assert "Presión cambiaria: 37,2 °C (↑ 0,2 °C" in plano
+    assert "Aumenta la presión sobre el peso." in plano and "Termómetro cambiario: 54,0" in plano
+    assert "Presión cambiaria: 60,0 (↑ 5,0 pts" in plano
     assert "Semana tranquila." in plano
     h = partes["text/html"].get_payload(decode=True).decode()
     assert "<b>tranquila</b>" in h and "elibman36.github.io/dolarizacion" in h
