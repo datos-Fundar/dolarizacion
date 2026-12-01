@@ -11,7 +11,7 @@ on:
       pieza:
         description: "Qué mandar"
         type: choice
-        options: [claves, facil, invitacion]
+        options: [claves, facil, invitacion, periodistas]
         default: claves
       solo_contar:
         description: "Sólo contar los destinatarios de REPORTE_PARA (no manda nada)"

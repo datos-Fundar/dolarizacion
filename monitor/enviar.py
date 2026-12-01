@@ -439,6 +439,81 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
     return m
 
 
+def armar_periodistas(remitente: str, para: list[str], datos: Path | None = None) -> EmailMessage:
+    """Mailing de prensa: presenta el Termómetro cambiario a periodistas. Lo firma Fundar."""
+    d = json.loads((datos or config.OUTPUT_JSON).read_text(encoding="utf-8"))
+    h = d.get("headline") or {}
+    n = len(d.get("ipd", {}).get("components") or []) or 13
+    p = f"font-family:{FUENTE};margin:0"
+    txt = f"{p};font-size:13.5px;line-height:1.6;color:{INK2};margin-top:10px"
+    h2 = f"{p};font-size:15px;font-weight:700;color:{INK};margin-top:26px"
+    b = lambda t: f"<b style='color:{INK}'>{t}</b>"
+    li = lambda t: f"<li style='{p};font-size:13.5px;line-height:1.55;color:{INK2};margin:4px 0'>{t}</li>"
+    ul = lambda xs: f"<ul style='margin:8px 0 0;padding-left:20px'>{''.join(li(x) for x in xs)}</ul>"
+    MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    f = h.get("date") or ""
+    fecha = f"{int(f[8:10])} de {MES[int(f[5:7]) - 1]} de {f[:4]}" if f else ""
+    hoy = (f" Al {fecha}, el índice se ubica en {b(_signo(h['indice']))}, dentro de la zona {html.escape(_tramo(h['indice']).lower())}."
+           if h.get("indice") is not None else "")
+    m = EmailMessage()
+    m["Subject"] = "[Borrador para prensa] Fundar presenta el Termómetro cambiario, un índice diario de la presión sobre el peso"
+    m["From"] = remitente
+    m["To"] = ", ".join(para)
+    cuerpo_txt = f"""
+<p style="{txt};margin-top:0">En la Argentina, el precio del dólar cuenta sólo una parte de la historia. El tipo de cambio puede mantenerse estable mientras el Banco Central pierde reservas, sube la tasa de interés u ofrece cobertura cambiaria para contener la demanda. Mirar sólo el precio es como mirar el agua que sale de una represa para saber cuánta hay detrás.</p>
+<p style="{txt}">Para medir esa presión que el precio no muestra, Fundar desarrolló el {b("Termómetro cambiario")}: un monitor de actualización diaria que resume en un solo indicador la presión sobre el peso y la demanda de cobertura en dólares.</p>
+<h2 style="{h2}">Qué es</h2>
+<p style="{txt}">El Termómetro cambiario mide la presión sobre el peso en una escala de 0 a 100. Un valor cercano a 50 indica una situación normal; por encima de 65 hay tensión, con presión hacia la depreciación del peso, y por debajo de 35, enfriamiento y calma.{hoy}</p>
+<h2 style="{h2}">Qué mide</h2>
+<p style="{txt}">El índice combina {n} indicadores, agrupados en tres dimensiones:</p>
+{ul([b("Presión cambiaria:") + " la evolución del tipo de cambio oficial en relación con los precios, su volatilidad, las reservas del Banco Central, la tasa de interés en pesos y la brecha entre el dólar MEP y el oficial.",
+     b("Dolarización de portafolios:") + " la devaluación esperada en el mercado de futuros, las ventas de futuros del Banco Central, los depósitos en dólares, las compras de dólares de las personas y el financiamiento neto del Tesoro en instrumentos atados al dólar.",
+     b("Extranjerización de portafolios:") + " la diferencia entre el contado con liquidación y el MEP, la volatilidad del contado con liquidación y el riesgo país."])}
+<h2 style="{h2}">Cómo se construye</h2>
+<p style="{txt}">Cada indicador se compara con su comportamiento habitual de los dos años anteriores. Los pesos se determinan con una técnica estadística, el análisis de {b("componentes principales")}, que identifica el movimiento común entre los indicadores. Puede pensarse como un coro: lo que importa no es una voz aislada, sino lo que canta la mayoría a la vez. Los indicadores que acompañan ese movimiento común pesan más; los que se mueven por su cuenta, menos.</p>
+<p style="{txt}">El valor diario es el promedio del último mes. De este modo, el índice refleja la presión de fondo y no las oscilaciones de una jornada.</p>
+<h2 style="{h2}">Qué muestra la historia</h2>
+<p style="{txt}">En los tres meses previos a las elecciones de octubre de 2019, 2023 y 2025, el índice se ubicó por encima de 65 entre el 81% y el 100% de los días. Con las elecciones presidenciales de 2027 en el horizonte, el Termómetro cambiario busca ofrecer una señal temprana y basada en reglas públicas sobre la evolución de la presión cambiaria.</p>
+<h2 style="{h2}">Qué ofrece</h2>
+{ul([b("Datos diarios:") + " el índice, sus tres subíndices y el aporte de cada indicador a su variación semanal.",
+     b("Claves:") + " una síntesis de los principales movimientos del mercado cambiario, que se distribuye por correo electrónico y a la que es posible suscribirse desde el sitio.",
+     b("Gráficos descargables,") + " listos para su publicación.",
+     b("Datos abiertos:") + " la serie completa desde 2003, en un único archivo.",
+     b("Documentación:") + " una explicación accesible de su funcionamiento y un anexo metodológico con la bibliografía de referencia."])}
+<p style="{txt}">Solicitamos citar la fuente como "Termómetro cambiario de Fundar". Los datos están sujetos a revisión, ya que las fuentes oficiales y de mercado corrigen sus series y el índice se recalcula con toda la historia en cada actualización. Por ese motivo, se recomienda interpretarlo por su tendencia y su zona antes que por variaciones menores.</p>
+<h2 style="{h2}">Contacto</h2>
+<p style="{txt}">Para consultas o entrevistas, pueden escribir a [mail de prensa de Fundar].</p>
+<p style="{txt};margin-top:22px;color:{INK};font-weight:700">Fundar</p>"""
+    icono_cid = make_msgid(domain="fund.ar")
+    cuerpo = f"""<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#FFFFFF">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF">
+<tr><td align="center" style="background:#000000;padding:14px 12px 10px">
+  <img src="cid:{icono_cid[1:-1]}" alt="Fundar" width="40" style="display:block;border:0;margin:0 auto"></td></tr>
+<tr><td align="center" style="padding:28px 12px 32px">
+<table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%">
+  <tr><td><p style="{p};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:{MUTED}">Fundar · Prensa</p>
+    <h1 style="{p};font-size:21px;font-weight:700;line-height:1.25;color:{INK};margin:6px 0 18px">Fundar presenta el Termómetro cambiario, un índice diario de la presión sobre el peso</h1>
+    {cuerpo_txt}</td></tr>
+  <tr><td align="center" style="padding:28px 0 0">
+    <a href="{TABLERO}" style="display:inline-block;font-family:{FUENTE};font-size:12px;color:{INK};text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:10px 40px;background:#F4F3EE">Ver el Termómetro cambiario →</a></td></tr>
+</table></td></tr>
+<tr><td align="center" style="background:#000000;padding:22px 12px 20px">
+<table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%"><tr>
+  <td valign="top" style="font-family:{FUENTE};font-size:11px;color:#FFFFFF;line-height:1.6"><b>Fundar</b><br><span style="font-size:10px">Buenos Aires, Argentina</span><br>
+    <a href="https://fund.ar" style="color:#FFFFFF;font-size:10px">fund.ar</a></td>
+</tr></table></td></tr>
+</table></body></html>"""
+    plano = re.sub(r"<li[^>]*>", "- ", cuerpo_txt)
+    plano = re.sub(r"</(p|h2|li|ul)>", "\n\n", plano)
+    plano = html.unescape(re.sub(r"<[^>]+>", "", plano))
+    plano = re.sub(r"\n{3,}", "\n\n", plano).strip() + f"\n\nVer el Termómetro cambiario: {TABLERO}\n"
+    m.set_content(plano)
+    m.add_alternative(cuerpo, subtype="html")
+    if ICONO.exists():
+        m.get_payload()[1].add_related(ICONO.read_bytes(), maintype="image", subtype="png", cid=icono_cid)
+    return m
+
+
 def enviar(m: EmailMessage, usuario: str, clave: str, host: str = "smtp.gmail.com", puerto: int = 587) -> None:
     with smtplib.SMTP(host, puerto, timeout=60) as s:
         s.starttls(context=ssl.create_default_context())
@@ -475,7 +550,7 @@ def main() -> None:
     ap.add_argument("--semanal", action="store_true",
                     help="envío automático del lunes: no manda si esa semana ya salió a la lista completa")
     ap.add_argument("--contar", action="store_true", help="sólo informa cuántos destinatarios hay (sin mostrarlos)")
-    ap.add_argument("--pieza", choices=["claves", "facil", "invitacion"], default="claves",
+    ap.add_argument("--pieza", choices=["claves", "facil", "invitacion", "periodistas"], default="claves",
                     help="qué mandar: las claves de la semana (por defecto) o el 'explicado fácil'")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -493,9 +568,9 @@ def main() -> None:
     if a.semanal and fecha and ya_enviada(fecha):
         log.info("La semana que cierra el %s ya salió (%s): no se manda de nuevo.", fecha, ya_enviada(fecha))
         return
-    if a.pieza in ("facil", "invitacion"):
+    if a.pieza in ("facil", "invitacion", "periodistas"):
         a.semanal = False
-        m = (armar_facil if a.pieza == "facil" else armar_invitacion)(usuario or "monitor@localhost", para)
+        m = {"facil": armar_facil, "invitacion": armar_invitacion, "periodistas": armar_periodistas}[a.pieza](usuario or "monitor@localhost", para)
     else:
         m = armar_mensaje(usuario or "monitor@localhost", para)
     if a.dry_run:
@@ -507,8 +582,8 @@ def main() -> None:
     if not usuario or not clave:
         raise SystemExit("Faltan SMTP_USER o SMTP_PASSWORD.")
     enviar(m, usuario, clave, os.environ.get("SMTP_HOST", "smtp.gmail.com"), int(os.environ.get("SMTP_PORT", "587")))
-    if a.pieza in ("facil", "invitacion"):
-        log.info("%s enviado a %d destinatarios.", "Explicado fácil" if a.pieza == "facil" else "Mailing de presentación", len(para))
+    if a.pieza in ("facil", "invitacion", "periodistas"):
+        log.info("%s enviado a %d destinatarios.", {"facil": "Explicado fácil", "invitacion": "Mailing de presentación", "periodistas": "Mailing de prensa"}[a.pieza], len(para))
         return
     log.info("Termómetro cambiario de la semana enviado a %d destinatarios.", len(para))
     if fecha and len(para) >= MINIMO_LISTA:
