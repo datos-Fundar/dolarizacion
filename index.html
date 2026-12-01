@@ -508,7 +508,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       fuentes: "BCRA, Ámbito, ArgentinaDatos, A3 Mercados y Secretaría de Finanzas",
     },
   };
-  let TILES = ["tc_oficial_ref", "usd_mep", "usd_ccl", "brecha_mep", "canje", "riesgo_pais", "reservas", "tasa", "deval_implicita", "futuros_interes_abierto", "posicion_bcra", "depositos_usd"];
+  let TILES = ["tc_oficial_ref", "usd_mep", "usd_ccl", "brecha_mep", "canje", "riesgo_pais", "reservas", "tasa", "deval_implicita", "posicion_bcra", "depositos_usd"];
   // Series de fin de mes: el delta se mide contra el mes anterior, en valor absoluto.
   let MENSUALES = new Set(["posicion_bcra"]);
   // Flujos (pueden cambiar de signo): el delta en 7 días se muestra en valor absoluto.
@@ -526,7 +526,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       unit: "millones de USD. Las netas son mensuales: salen de la planilla de reservas del BCRA, que se publica con un mes de atraso" },
     { title: "Tasa en pesos (BADLAR, bancos privados)", keys: ["tasa"], unit: "% n.a." },
     { title: "Devaluación esperada en futuros (90 días)", keys: ["deval_implicita"], unit: "% TNA" },
-    { title: "Cobertura en futuros de dólar (posición abierta; no entra al índice)", keys: ["futuros_interes_abierto"], unit: "millones de USD" },
     { title: "Futuros vendidos por el BCRA", keys: ["posicion_bcra"], unit: "millones de USD, fin de mes", bars: true },
     { title: "Depósitos en dólares", keys: ["depositos_usd"], unit: "millones de USD" },
   ];
@@ -1490,11 +1489,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
   // Datos abiertos: CSV con encabezados legibles.
   const celda = (v) => v == null ? "" : typeof v === "number" ? String(+v.toFixed(6)) : /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  // Series que se calculan pero no se muestran (la posición abierta en futuros
+  // salió del índice en dic-2026).
+  const FUERA_DEL_TABLERO = ["futuros_interes_abierto"];
   const aCSV = (filas) => "\ufeff" + filas.map((f) => f.map(celda).join(",")).join("\n") + "\n";
   function csvTodo() {
     const cols = [["Índice de Dolarización (-10 a +10)", DATA.ipd.indice || []]];
     Object.values(DATA.ipd.blocks).forEach((b) => cols.push([`Subíndice ${b.label} (-10 a +10)`, b.indice || []]));
-    Object.entries(DATA.series).forEach(([k, se]) => { if (k !== "ipd" && se.data) cols.push([`${nombre(k, se.label)} (${se.unit})`, se.data]); });
+    Object.entries(DATA.series).forEach(([k, se]) => { if (k !== "ipd" && !FUERA_DEL_TABLERO.includes(k) && se.data) cols.push([`${nombre(k, se.label)} (${se.unit})`, se.data]); });
     // Mensuales: en el último día del mes. Licitaciones: en su fecha.
     const finDeMes = (m) => { const t = new Date(m + "-01T12:00:00Z"); t.setUTCMonth(t.getUTCMonth() + 1); t.setUTCDate(0); return t.toISOString().slice(0, 10); };
     const ph = (DATA.monthly && DATA.monthly.compras_personas_humanas) || [];
