@@ -165,6 +165,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .claves-pie { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-top: 16px; }
 .claves-pie a.ir { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--verde); }
 .claves-pie a.ir:hover { color: var(--verde); }
+.suscribir { background: var(--page); border-radius: 8px; padding: 12px 14px; flex: 1 1 260px; min-width: 0; max-width: 520px; box-sizing: border-box; }
+.suscribir label { display: block; font-size: 14px; color: var(--ink); margin-bottom: 8px; }
+.suscribir label span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.suscribir-fila { display: flex; gap: 8px; }
+.suscribir input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--ink); }
+.suscribir input:focus { outline: 2px solid var(--verde); outline-offset: 1px; }
+.suscribir .btn { flex: none; background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+.suscribir-msg { font-size: 12.5px; color: var(--ink-2); margin: 6px 0 0; min-height: 0; }
+.suscribir-msg:empty { display: none; }
+.suscribir .ir { display: none; }
+@media (max-width: 480px) { .suscribir-fila { flex-direction: column; } .suscribir .btn { width: 100%; } }
 .claves-texto { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
 .claves-texto summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink); }
 .claves-texto summary:hover { color: var(--verde); }
@@ -278,7 +289,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <div class="claves-items" id="claves-items"></div>
     <details class="claves-texto" id="claves-texto" hidden><summary>Leer la semana completa</summary><div id="claves-texto-c"></div></details>
     <div class="claves-pie">
-      <a class="ir" id="claves-suscribir" href="#" hidden>Recibir las claves por mail ↗</a>
+      <form class="suscribir" id="suscribir-form" novalidate>
+        <label for="suscribir-mail"><b>Recibí las claves de la semana por mail</b><span>Gratis, una vez por semana.</span></label>
+        <div class="suscribir-fila">
+          <input id="suscribir-mail" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" required>
+          <button class="btn" type="submit">Suscribirme</button>
+        </div>
+        <p class="suscribir-msg" id="suscribir-msg" role="status"></p>
+        <a class="ir" id="claves-suscribir" href="#" hidden>Recibir las claves por mail ↗</a>
+      </form>
       <span class="note" id="claves-origen"></span>
     </div>
   </section>
@@ -1565,6 +1584,18 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     if (!DATA) return;
     guardar(new Blob([csvTodo()], { type: "text/csv;charset=utf-8" }), `fundar-dolarometro-datos-${fechaArch()}.csv`);
   }));
+  // Cajita de suscripción: el sitio es estático, así que arma el mail de alta
+  // (con la dirección que escribió la persona) y abre su programa de correo.
+  document.getElementById("suscribir-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("suscribir-mail"), msg = document.getElementById("suscribir-msg");
+    const mail = inp.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.textContent = "Revisá la dirección: parece que le falta algo."; inp.focus(); return; }
+    location.href = `mailto:${SUSCRIPCION}?subject=${encodeURIComponent("Suscripción a las claves semanales del Dolarómetro")}` +
+      `&body=${encodeURIComponent(`Hola, quiero recibir las claves semanales del Dolarómetro en esta dirección: ${mail}\n\nNombre:\nOrganización:`)}`;
+    msg.textContent = "Se abrió tu correo con el pedido de alta listo: sólo falta enviarlo. ¡Gracias!";
+  });
+
   function renderAbiertos() {
     ["lnk-suscribir", "claves-suscribir"].forEach((id) => {
       const sus = document.getElementById(id);
