@@ -183,6 +183,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .subs-grid .s-v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .subs-grid .s-d { font-size: 12px; font-weight: 600; }
 .hero-fecha { font-size: 12px; color: var(--muted); margin-top: 12px; }
+.hero-main { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.hero-izq { min-width: 0; flex: 1; }
+.hero-temp { font-size: 13px; color: var(--ink-2); line-height: 1.45; margin: 10px 0 0; }
+.hero-temp b { color: var(--ink); }
+.hero-termo { flex: none; width: 88px; margin-top: 4px; }
+.hero-termo svg { display: block; width: 88px; height: auto; }
+.subs-grid .s-t { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
 .hero-revision { font-size: 12px; color: var(--muted); margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
 .hero-revision b { color: var(--ink-2); font-weight: 600; }
 .hero-revision a { color: inherit; }
@@ -279,15 +286,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="hero">
     <div class="card" id="hero">
       <span class="eyebrow"><b>01</b>Los principales indicadores</span>
-      <h2>Índice de Dolarización<span class="ayuda" tabindex="0" data-tip="Resume 13 indicadores en una escala de −10 a +10. 0 es neutral; debajo hay alivio (presión hacia la apreciación del peso) y arriba, presión hacia la depreciación. Un valor de 90 indica tanta presión como el 10% de los días más tensos desde 2003.">?</span></h2>
-      <div class="hero-top">
-        <div class="hero-num" id="hero-num">–</div>
-        <div class="hero-delta" id="hero-delta"></div>
-      </div>
-      <span class="pill" id="hero-pill"><span class="dot"></span><span>Cargando…</span></span>
-      <div class="gauge" aria-hidden="true">
-        <div class="gauge-bar" id="gauge-bar"></div>
-        <div class="gauge-scale"><span>−10 · Alivio</span><span>0 · Neutral</span><span>+10 · Presión</span></div>
+      <h2>Termómetro cambiario<span class="ayuda" tabindex="0" data-tip="El Índice de Dolarización: resume 13 indicadores en una escala de −10 a +10. 0 es neutral; debajo hay alivio (presión hacia la apreciación del peso) y arriba, presión hacia la depreciación. La temperatura es una traducción: el tramo neutral equivale a 36–37,5 °C, la presión a 37,5–39 °C y la presión fuerte, a más de 39 °C.">?</span></h2>
+      <div class="hero-main">
+        <div class="hero-izq">
+          <div class="hero-top">
+            <div class="hero-num" id="hero-num">–</div>
+            <div class="hero-delta" id="hero-delta"></div>
+          </div>
+          <span class="pill" id="hero-pill"><span class="dot"></span><span>Cargando…</span></span>
+          <p class="hero-temp" id="hero-temp"></p>
+        </div>
+        <div class="hero-termo" id="hero-termo" aria-hidden="true"></div>
       </div>
       <div class="subs-grid" id="hero-subs"></div>
       <div class="hero-fecha" id="hero-kv"></div>
@@ -598,7 +607,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const h = DATA && DATA.headline;
     const tr = (DATA && DATA.config.tramos) || [];
     document.getElementById("facil-hoy").innerHTML = h && h.indice != null
-      ? `<span>Hoy marca</span><b>${esc(h.indice)}</b><span>${h.status_label.toLowerCase()}</span>` +
+      ? `<span>Hoy marca</span><b>${esc(h.indice)}</b><span>${h.status_label.toLowerCase()} · es como tener ${nf(temperatura(h.indice), 1)} °C</span>` +
         `<div style="flex-basis:100%"><div class="escala">${tr.map((t) => `<span style="flex:${t.to - t.from};background:var(--dv-${t.key})"></span>`).join("")}</div>` +
         `<div class="escala-l"><span>−10 · calma</span><span>0 · normal</span><span>+10 · corrida al dólar</span></div></div>`
       : "";
@@ -721,11 +730,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     document.getElementById("hero-delta").innerHTML = dl ? `${dl}<small>Respecto de hace una semana</small>` : "";
     document.getElementById("hero-pill").innerHTML =
       `<span class="dot" style="background:${st.color}" aria-hidden="true">${st.icon}</span><span>${h.status_label}</span>`;
-    const bar = document.getElementById("gauge-bar");
-    bar.innerHTML = (DATA.config.tramos || []).map((tr) =>
-      `<span style="flex:${tr.to - tr.from};background:var(--dv-${tr.key})" title="${tr.label} (${esc(tr.from, 0)} a ${esc(Math.round(tr.to), 0)})"></span>`).join("") +
-      `<i class="gauge-mid"></i>` +
-      (h.indice == null ? "" : `<i class="gauge-mark" style="left:${posEsc(h.indice)}%"></i>`);
+    const t = temperatura(h.indice);
+    document.getElementById("hero-temp").innerHTML = t == null ? "" :
+      `Es como tener <b>${nf(t, 1)} °C</b>: ${lecturaTemp(t)}.`;
+    document.getElementById("hero-termo").innerHTML = t == null ? "" : termometroSVG(t);
     // Cambio contra el dato anterior (el día hábil previo con dato).
     const xs = (DATA.ipd.indice || []).filter((x) => x[1] != null);
     const ai = xs.length > 1 ? xs[xs.length - 2] : null;
@@ -738,7 +746,43 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const cols = ["--s1", "--s2", "--s3"];
     document.getElementById("hero-subs").innerHTML = bl.map(([k, b], i) =>
       `<div><div class="s-l"><i class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(${cols[i % 3]})"></i>${b.label}${ayuda(QUE_MIDE[k])}</div>` +
-      `<div class="s-v">${esc(b.indice_last)}</div><div class="s-d">${deltaSemana(b.indice_last, b.indice_7d)}</div></div>`).join("");
+      `<div class="s-v">${esc(b.indice_last)}</div>` +
+      (temperatura(b.indice_last) == null ? "" : `<div class="s-t">como ${nf(temperatura(b.indice_last), 1)} °C · ${lecturaTemp(temperatura(b.indice_last), true)}</div>`) +
+      `<div class="s-d">${deltaSemana(b.indice_last, b.indice_7d)}</div></div>`).join("");
+  }
+
+  // ---- termómetro: la escala de -10 a +10 traducida a temperatura ----------
+  // Cada tramo del índice equivale a una franja de temperatura del cuerpo, con
+  // los cortes en los umbrales de siempre (37,5 febrícula, 39 fiebre alta).
+  const TEMP_TRAMOS = [[-10, -8, 34, 35], [-8, -3, 35, 36], [-3, 3, 36, 37.5], [3, 8, 37.5, 39], [8, 10, 39, 40]];
+  function temperatura(v) {
+    if (v == null || !isFinite(v)) return null;
+    const x = Math.max(-10, Math.min(10, v));
+    const [a, b, c, d] = TEMP_TRAMOS.find(([a, b]) => x >= a && x <= b) || TEMP_TRAMOS[2];
+    return c + (x - a) / (b - a) * (d - c);
+  }
+  function lecturaTemp(t, corto = false) {
+    if (t < 35) return corto ? "frío" : "frío (mucho alivio sobre el peso)";
+    if (t < 36) return corto ? "fresco" : "fresco (alivio sobre el peso)";
+    if (t < 37.5) return corto ? "normal" : (t >= 37.1 ? "temperatura normal, cerca de la febrícula (37,5)" : "temperatura normal");
+    if (t < 38) return "febrícula";
+    if (t < 39) return "fiebre";
+    return "fiebre alta";
+  }
+  function termometroSVG(t) {
+    const top = 14, bot = 170, y = (v) => bot - (v - 34) / 6 * (bot - top);
+    const cols = [[34, 35, "--dv-aprec_fuerte"], [35, 36, "--dv-aprec"], [36, 37.5, "--dv-neutral"], [37.5, 39, "--dv-deprec"], [39, 40, "--dv-deprec_fuerte"]];
+    const color = t >= 37.5 ? (t >= 39 ? css("--dv-deprec_fuerte") : css("--dv-deprec")) : t >= 36 ? css("--muted") : css("--dv-aprec");
+    const bandas = cols.map(([a, b, c]) => `<rect x="54" y="${y(b).toFixed(1)}" width="6" height="${(y(a) - y(b)).toFixed(1)}" fill="${css(c)}"/>`).join("");
+    const marcas = [34, 35, 36, 37, 38, 39, 40].map((v) => `<line x1="38" x2="45" y1="${y(v)}" y2="${y(v)}" stroke="${css("--axis")}"/><text x="64" y="${y(v) + 3.5}" font-size="10" fill="${css("--muted")}">${v}°</text>`).join("");
+    return `<svg viewBox="0 0 88 214" role="img" aria-label="Termómetro: ${nf(t, 1)} grados">
+      <rect x="20" y="${top - 8}" width="18" height="${bot - top + 26}" rx="9" fill="${css("--surface")}" stroke="${css("--axis")}" stroke-width="1.5"/>
+      <rect x="25.5" y="${y(t).toFixed(1)}" width="7" height="${(bot + 18 - y(t)).toFixed(1)}" rx="3.5" fill="${color}"/>
+      <circle cx="29" cy="${bot + 26}" r="16" fill="${css("--surface")}" stroke="${css("--axis")}" stroke-width="1.5"/>
+      <circle cx="29" cy="${bot + 26}" r="11" fill="${color}"/>
+      ${marcas}${bandas}
+      <line x1="16" x2="50" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="${css("--ink")}" stroke-width="2"/>
+    </svg>`;
   }
 
   // ---- capa editorial: las claves de la semana ---------------------------
