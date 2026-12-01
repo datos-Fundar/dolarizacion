@@ -331,7 +331,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
   <tr><td><p style="{p};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:{MUTED}">Termómetro cambiario · Fundar</p>
     <h1 style="{p};font-size:21px;font-weight:700;color:{INK};margin-top:6px">El Termómetro cambiario, explicado fácil</h1></td></tr>
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Qué es</h2>
-    <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de las ganas de pasarse al dólar</b>. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 sube la tensión y, cerca de 100, el termómetro entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.</p></td></tr>
+    <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de la presión sobre el peso</b>. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 sube la tensión y, cerca de 100, el termómetro entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.</p></td></tr>
   {hoy}
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Cómo funciona: un coro de 13 voces</h2>
     <p style="{txt};margin-top:6px">Mira 13 señales todos los días. Pensalas como un coro: cada señal es una voz que, según lo que pase, empuja el termómetro para arriba o para abajo (y si pasa lo contrario, empuja para el otro lado).</p>
@@ -349,7 +349,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
 </tr></table></td></tr>
 </table></body></html>"""
     plano = ["EL DOLARÓMETRO, EXPLICADO FÁCIL", "",
-             "Es un termómetro de las ganas de pasarse al dólar. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 sube la tensión y, cerca de 100, el termómetro entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.", ""]
+             "Es un termómetro de la presión sobre el peso. Va de 0 a 100. Cerca de 50 todo está normal; arriba de 65 sube la tensión y, cerca de 100, el termómetro entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.", ""]
     if h.get("indice") is not None:
         plano += [f"Hoy marca {_signo(h['indice'])} ({_tramo(h['indice']).lower()}).", ""]
     plano += ["CÓMO FUNCIONA: UN CORO DE 13 VOCES", "", "Cada señal es una voz que empuja el termómetro para arriba o para abajo. Las que se mueven junto con las demás pesan más; las que van por su cuenta, menos (componentes principales).", ""]
@@ -387,7 +387,7 @@ def armar_invitacion(remitente: str, para: list[str], datos: Path | None = None)
 <p style="{txt};margin-top:0">Hace unos meses nos hicimos una pregunta simple: ¿cómo sabemos si hay presión sobre el peso? La respuesta rápida es "miren el dólar". Pero en Argentina el precio del dólar cuenta sólo una parte de la historia. Puede estar quietito mientras el Banco Central vende reservas, sube la tasa o da cobertura para que nadie corra. Es como mirar el agua que sale de una represa para saber cuánta hay detrás.</p>
 <p style="{txt}">Así nació el {b("Termómetro cambiario")}, un monitor que se actualiza todos los días y que queremos lanzar en breve. Antes de mostrarlo afuera, queremos que lo miren ustedes.</p>
 <h2 style="{h2}">¿Qué es?</h2>
-<p style="{txt}">Un termómetro de las ganas de pasarse al dólar. Junta {n} indicadores y los resume en un solo número, de 0 a 100. Cerca de 50 está todo normal; arriba de 65 sube la tensión y, cerca de 100, entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.{hoy}</p>
+<p style="{txt}">Un termómetro de la presión sobre el peso. Junta {n} indicadores y los resume en un solo número, de 0 a 100. Cerca de 50 está todo normal; arriba de 65 sube la tensión y, cerca de 100, entra en ebullición: cada vez más gente quiere sacarse los pesos de encima; abajo de 35 hay enfriamiento y calma.{hoy}</p>
 <h2 style="{h2}">¿Qué mira?</h2>
 <p style="{txt}">Tres cosas, que son los tres subíndices:</p>
 {ul([b("La presión cambiaria:") + " el dólar oficial, las reservas, la tasa y la brecha.",
