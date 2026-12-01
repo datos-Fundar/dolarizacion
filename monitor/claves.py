@@ -33,7 +33,7 @@ SUBINDICE = {
 }
 QUE_MIDE = {
     "cambiaria": "el tipo de cambio, las reservas, la tasa en pesos, la brecha y la intervención del BCRA",
-    "dolarizacion": "los futuros de dólar, los depósitos en dólares, las compras de los ahorristas y el dólar linked",
+    "dolarizacion": "la devaluación esperada en los futuros, los depósitos en dólares, las compras de los ahorristas y el dólar linked",
     "extranjerizacion": "el canje, la volatilidad del CCL y el riesgo país",
 }
 

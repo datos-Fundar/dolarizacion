@@ -310,10 +310,11 @@ IPD_BLOCKS = {
                                 "label": "Devaluación implícita en futuros",
                                 "frases": ("los futuros anticipan más devaluación que lo habitual",
                                            "los futuros anticipan menos devaluación que lo habitual")},
-            "futuros_oi": {"transform": "level", "sign": +1, "weight": 1.0,
-                           "label": "Posición abierta en futuros de dólar",
-                           "frases": ("hay más posiciones abiertas en futuros de dólar (demanda de cobertura)",
-                                      "hay menos posiciones abiertas en futuros de dólar")},
+            # La posición abierta en futuros (futuros_oi) se sacó del índice en
+            # dic-2026: por cada contrato comprado hay uno vendido, así que no
+            # mide de qué lado está la presión; cuando el vendedor es el BCRA
+            # repite "posicion_bcra" (en 2025 le sumaba 1,7 puntos en promedio).
+            # Se sigue mostrando en el tablero como contexto.
             # Los depósitos en USD caen cuando sube la presión (fuga de
             # depósitos) y suben con la confianza: su caída suma presión.
             "depositos_usd": {"transform": "dlog", "sign": -1, "centro_cero": True, "weight": 1.0,

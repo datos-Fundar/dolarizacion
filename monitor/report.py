@@ -1025,7 +1025,7 @@ def apendice(perfil: dict, meta: dict) -> str:
   <h2>Qué mueve el índice</h2>
   <p>El índice mide cuánta presión hay sobre el peso: arriba de 0, presión hacia la depreciación; abajo, alivio. El reporte muestra primero cuántos puntos empuja cada variable el índice por encima o por debajo de 50 (suman la distancia del índice a 50) y después cuánto lo movió frente a la semana anterior. Lo que mueve el índice depende de cómo entra cada variable:</p>
   <ul>
-    <li><b>Por su nivel</b> (volatilidades del oficial y del CCL, brecha, canje, devaluación implícita y posición abierta en futuros). Si la variable sube en la semana, el índice sube; si baja, baja. Que esté por encima o por debajo de lo habitual de los dos años anteriores define si, en el nivel, cuenta como presión o como calma: una volatilidad baja que sube empuja el índice hacia arriba, aunque todavía cuente como calma.</li>
+    <li><b>Por su nivel</b> (volatilidades del oficial y del CCL, brecha, canje y devaluación implícita). Si la variable sube en la semana, el índice sube; si baja, baja. Que esté por encima o por debajo de lo habitual de los dos años anteriores define si, en el nivel, cuenta como presión o como calma: una volatilidad baja que sube empuja el índice hacia arriba, aunque todavía cuente como calma.</li>
     <li>{perfil.get("apendice_flujos", APENDICE_FLUJOS)}</li>
     <li><b>Contra una referencia</b>. Las compras de dólares de personas humanas se miden contra su promedio de 12 meses.</li>
   </ul>

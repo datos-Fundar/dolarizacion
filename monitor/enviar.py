@@ -232,7 +232,7 @@ def armar_mensaje(remitente: str, para: list[str], datos: Path | None = None) ->
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%">
   <tr><td><h1 style="{p};font-size:19px;font-weight:700;color:{INK}">Dolarómetro</h1>
     <p style="{p};font-size:12px;font-weight:700;line-height:1.5;color:{INK};margin-top:14px">{html.escape(intro)}</p>
-    <p style="{p};font-size:11.5px;line-height:1.55;color:{INK2};margin-top:10px">El Índice de Dolarización resume 14 indicadores del mercado de cambios, las reservas, la tasa en pesos, los futuros de dólar, los depósitos en dólares y la deuda en una escala de −10 a +10, con 0 como neutral. Se calcula todos los días con datos del BCRA, Ámbito, ArgentinaDatos, A3 Mercados y la Secretaría de Finanzas.</p></td></tr>
+    <p style="{p};font-size:11.5px;line-height:1.55;color:{INK2};margin-top:10px">El Índice de Dolarización resume 13 indicadores del mercado de cambios, las reservas, la tasa en pesos, la devaluación esperada en futuros, los depósitos en dólares y la deuda en una escala de −10 a +10, con 0 como neutral. Se calcula todos los días con datos del BCRA, Ámbito, ArgentinaDatos, A3 Mercados y la Secretaría de Finanzas.</p></td></tr>
   <tr><td style="padding:34px 0 18px"><h2 style="{p};font-size:16px;font-weight:700;color:{INK}">¿Qué nos dice la última semana ({html.escape(semana)})?</h2></td></tr>
   <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{cifras_html}</tr></table>{resto_html}</td></tr>
   {texto_html}
@@ -272,7 +272,6 @@ LADRILLOS = [
         ("El Banco Central vende más dólar a futuro", True, "pone su cobertura para frenar la corrida")]),
     ("Dolarización de portafolios", "#E46E6B", [
         ("Los futuros anticipan más devaluación", True, "el mercado espera un dólar más caro"),
-        ("Crecen los contratos de dólar futuro", True, "más gente se cubre"),
         ("Crecen los depósitos en dólares", False, "la gente confía y deja sus dólares en el banco"),
         ("Los ahorristas compran más dólares que de costumbre", True, "se pasan del peso al dólar"),
         ("El Tesoro coloca más dólar linked del que vence", True, "el mercado toma cobertura")]),
@@ -342,8 +341,8 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
   <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Qué es</h2>
     <p style="{txt};margin-top:6px">Es un <b style="color:{INK}">termómetro de las ganas de pasarse al dólar</b>. Va de −10 a +10. Si da 0, todo está normal. Si sube, cada vez más gente quiere sacarse los pesos de encima. Si baja, hay calma.</p></td></tr>
   {hoy}
-  <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Cómo funciona: un coro de 14 voces</h2>
-    <p style="{txt};margin-top:6px">Mira 14 señales todos los días. Pensalas como un coro: cada señal es una voz que, según lo que pase, empuja el termómetro para arriba o para abajo (y si pasa lo contrario de lo que dice la tarjeta, empuja para el otro lado).</p>
+  <tr><td style="padding:22px 0 0"><h2 style="{p};font-size:15px;font-weight:700;color:{INK}">Cómo funciona: un coro de 13 voces</h2>
+    <p style="{txt};margin-top:6px">Mira 13 señales todos los días. Pensalas como un coro: cada señal es una voz que, según lo que pase, empuja el termómetro para arriba o para abajo (y si pasa lo contrario de lo que dice la tarjeta, empuja para el otro lado).</p>
     <p style="{txt};margin-top:10px">Para saber qué canta un coro no alcanza con escuchar una voz suelta: importa lo que canta la mayoría a la vez. Por eso las señales que se mueven junto con las demás pesan más, y las que van por su cuenta, o desafinan, pesan menos. Así, un dato raro de un día no cambia la canción. El nombre técnico de esta forma de ponderar es <b style="color:{INK}">componentes principales</b>.</p>
     <p style="{txt};margin-top:10px">Las voces están agrupadas en tres cuerdas, los subíndices:</p></td></tr>
   {bloques}
@@ -364,7 +363,7 @@ def armar_facil(remitente: str, para: list[str], datos: Path | None = None) -> E
              "Es un termómetro de las ganas de pasarse al dólar. Va de −10 a +10. Si da 0, todo está normal. Si sube, cada vez más gente quiere sacarse los pesos de encima. Si baja, hay calma.", ""]
     if h.get("indice") is not None:
         plano += [f"Hoy marca {_signo(h['indice'])} ({_tramo(h['indice']).lower()}).", ""]
-    plano += ["CÓMO FUNCIONA: UN CORO DE 14 VOCES", "", "Cada señal es una voz que empuja el termómetro para arriba o para abajo. Las que se mueven junto con las demás pesan más; las que van por su cuenta, menos (componentes principales).", ""]
+    plano += ["CÓMO FUNCIONA: UN CORO DE 13 VOCES", "", "Cada señal es una voz que empuja el termómetro para arriba o para abajo. Las que se mueven junto con las demás pesan más; las que van por su cuenta, menos (componentes principales).", ""]
     for nombre, _, items in LADRILLOS:
         plano.append(nombre.upper())
         plano += [f"- {t}: {'sube' if s_ else 'baja'} ({q})" for t, s_, q in items]
