@@ -169,6 +169,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .suscribir label { display: block; font-size: 14px; color: var(--ink); margin-bottom: 8px; }
 .suscribir label span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 .suscribir-fila { display: flex; gap: 8px; }
+.suscribir-datos { margin-bottom: 8px; }
 .suscribir input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--ink); }
 .suscribir input:focus { outline: 2px solid var(--verde); outline-offset: 1px; }
 .suscribir .btn { flex: none; background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
@@ -290,6 +291,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <div class="claves-pie" id="suscribir">
       <form class="suscribir" id="suscribir-form" action="https://assets.mailerlite.com/jsonp/1409701/forms/205659055746713399/subscribe" method="post" target="_blank" novalidate>
         <label for="suscribir-mail"><b>Recibí las claves por mail</b></label>
+        <div class="suscribir-fila suscribir-datos">
+          <input id="suscribir-nombre" name="fields[name]" type="text" autocomplete="name" placeholder="Nombre (opcional)" aria-label="Nombre (opcional)">
+          <input id="suscribir-org" name="fields[company]" type="text" autocomplete="organization" placeholder="Organización (opcional)" aria-label="Organización (opcional)">
+        </div>
         <div class="suscribir-fila">
           <input id="suscribir-mail" name="fields[email]" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" required>
           <input type="hidden" name="ml-submit" value="1"><input type="hidden" name="anticsrf" value="true">
@@ -397,12 +402,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
           <li><button class="btn" type="button" data-csv="todo">Descargar todos los datos (CSV)</button></li>
         </ul>
         <p class="note" style="margin-top:8px">Un archivo con una fila por día: el índice, los subíndices y las 20 variables. Las series mensuales (compras de dólares de personas humanas, reservas netas, variación de las reservas por origen) van en el último día de cada mes y las licitaciones, en su fecha.</p>
-      </div>
-      <div>
-        <h2>Recibí las claves por mail</h2>
-        <ul>
-          <li><a class="btn" id="lnk-suscribir" href="#suscribir">Suscribirme</a></li>
-        </ul>
         <p class="cita" id="cita"></p>
       </div>
     </div>
@@ -1586,7 +1585,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     try {
       await fetch(form.action, { method: "POST", mode: "no-cors", body: new URLSearchParams(new FormData(form)) });
       msg.textContent = "¡Gracias! Ya quedaste suscripto/a. Si te llega un mail de confirmación, confirmalo para empezar a recibir las novedades.";
-      inp.value = "";
+      form.reset();
     } catch (err) {
       form.submit();
       msg.textContent = "";
