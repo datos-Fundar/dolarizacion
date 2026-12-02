@@ -457,9 +457,8 @@ def armar_periodistas(remitente: str, para: list[str], datos: Path | None = None
     hoy = (f" Al {fecha}, el índice se ubica en {b(_signo(h['indice']))}, dentro de la zona {html.escape(_tramo(h['indice']).lower())}."
            if h.get("indice") is not None else "")
     m = EmailMessage()
-    # Alta con un clic: un mail ya armado, desde la casilla de quien lo recibe.
-    alta = (f"mailto:{SUSCRIPCION}?subject={quote('Suscripción a las claves del Termómetro cambiario')}"
-            f"&body={quote('Hola, quiero recibir las claves del Termómetro cambiario en este correo.' + chr(10) + chr(10) + 'Nombre:' + chr(10) + 'Medio:')}")
+    # Alta: lleva al formulario de suscripción (MailerLite) del pie de las claves.
+    alta = f"{TABLERO}#suscribir"
     m["Subject"] = "[Borrador para prensa] Fundar presenta el Termómetro cambiario, un índice diario de la presión sobre el peso"
     m["From"] = remitente
     m["To"] = ", ".join(para)
@@ -501,7 +500,7 @@ def armar_periodistas(remitente: str, para: list[str], datos: Path | None = None
   <tr><td align="center" style="padding:28px 0 0">
     <a href="{TABLERO}" style="display:inline-block;font-family:{FUENTE};font-size:12px;color:{INK};text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:10px 40px;background:#F4F3EE">Ver el Termómetro cambiario →</a></td></tr>
   <tr><td align="center" style="padding:12px 0 0">
-    <a href="{alta}" style="display:inline-block;font-family:{FUENTE};font-size:12px;color:#FFFFFF;text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:10px 40px;background:{INK}">Recibir las claves en este correo</a></td></tr>
+    <a href="{alta}" style="display:inline-block;font-family:{FUENTE};font-size:12px;color:#FFFFFF;text-decoration:none;border:1.5px solid {INK};border-radius:99px;padding:10px 40px;background:{INK}">Suscribirme al newsletter</a></td></tr>
 </table></td></tr>
 <tr><td align="center" style="background:#000000;padding:22px 12px 20px">
 <table role="presentation" width="{ANCHO}" cellpadding="0" cellspacing="0" style="max-width:{ANCHO}px;width:100%"><tr>
@@ -513,7 +512,7 @@ def armar_periodistas(remitente: str, para: list[str], datos: Path | None = None
     plano = re.sub(r"</(p|h2|li|ul)>", "\n\n", plano)
     plano = html.unescape(re.sub(r"<[^>]+>", "", plano))
     plano = (re.sub(r"\n{3,}", "\n\n", plano).strip() + f"\n\nVer el Termómetro cambiario: {TABLERO}\n"
-             + f"Recibir las claves en este correo: escribí a {SUSCRIPCION}\n")
+             + f"Suscribirme al newsletter: {TABLERO}#suscribir\n")
     m.set_content(plano)
     m.add_alternative(cuerpo, subtype="html")
     if ICONO.exists():
