@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Termómetro cambiario</title>
 <meta name="description" content="Seguimiento diario de la presión cambiaria y la dolarización de portafolios en Argentina: Índice de Dolarización (ID) y sus componentes.">
+<script>
+(function () {
+  if (location.hostname !== 'dolar.fund.ar') return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-N9JWXSTD';
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag = gtag;
+  gtag('js', new Date());
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
 <style>
 /* Marca Fundar: paleta y tipografía del Monitor de Empresas (empresas.fund.ar) */
