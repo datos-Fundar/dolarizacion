@@ -45,12 +45,6 @@ jobs:
         id: build
         run: python -m monitor.build
 
-      - name: Dolarización financiera
-        continue-on-error: true
-        env:
-          BCU_SSL_VERIFY: "0"
-        run: python -m monitor.financiera
-
       - name: Publicar datos
         run: |
           git config user.name "monitor-dolarizacion[bot]"

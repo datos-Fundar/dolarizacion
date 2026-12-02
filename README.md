@@ -10,8 +10,7 @@ argentina. Cada semana, las claves de la semana salen también por mail.
 > actualización, así que los valores pasados pueden cambiar (en general, entre 1
 > y 3 puntos; más cuando se corrige un error en una fuente o en cómo se lee).
 Los módulos de Perú, Uruguay, Brasil, Chile, Colombia y el núcleo comparable
-siguen en el código (el monitor de dolarización financiera usa algunas de sus
-piezas), pero no se muestran en el tablero.
+siguen en el código, pero no se muestran en el tablero.
 
 ```
 .
@@ -248,80 +247,7 @@ cambiaria (*exchange market pressure*, EMP).
 
 ## Monitor de Dolarización Financiera
 
-Proyecto aparte, en `financiera/` (tablero) y `monitor/financiera.py`
-(datos, `python -m monitor.financiera`). No mide estrés cambiario sino la
-dolarización como la define la literatura (Ize y Levy Yeyati, 2003): qué parte
-de los depósitos, el crédito y la liquidez está en moneda extranjera.
-
-| País | Depósitos | Crédito | Liquidez | Frecuencia | Fuente |
-|---|---|---|---|---|---|
-| Argentina | sí | sí | sí (con circulante); M3 desde 1940 | diaria | BCRA |
-| Perú | sí | sí | sí (coeficiente del BCRP) | mensual | BCRP |
-| Uruguay | sí | sí | – | mensual | BCU (SSF) |
-| Bolivia | sí | sí | sí (M'3) | diaria las últimas semanas, mensual hacia atrás | BCB, información estadística semanal |
-| Costa Rica | pasivos en ME de los bancos (aproximación) | sí | – | mensual, con rezago | FMI, indicadores de solidez financiera |
-| Colombia | pasivos en ME de los bancos | sí | – | mensual, con rezago | FMI |
-| Brasil, Chile | – | sí | – | trimestral / mensual, con rezago | FMI |
-
-En Argentina se suman las compras netas de dólares de personas (FAE): por
-mes, en 12 meses, acumuladas, y qué parte de lo comprado en 12 meses quedó en
-depósitos (el resto va al colchón, al exterior o a otros activos).
-
-Cada cambio se separa en **efecto valuación** (sólo el tipo de cambio) y
-**efecto portafolio** (con el tipo de cambio del mes anterior); suman el
-cambio total. Para los seis países se agregan los depósitos de residentes no
-bancarios en bancos del exterior (BIS, estadísticas bancarias territoriales,
-trimestral). Datos en `data/financiera/`.
-
-### Traspaso del tipo de cambio a precios (unidad de cuenta)
-
-`monitor/traspaso.py`. Proxy de cuánto se "piensa en dólares": qué parte de
-una depreciación pasa al IPC. Por país y por mes, regresión móvil de 36 meses
-(mínimo 30 observaciones) de la inflación mensual desestacionalizada sobre la
-depreciación del tipo de cambio promedio del mes con rezagos 0–6, la inflación
-rezagada y la inflación de materias primas en dólares (FMI, vía FRED). El
-indicador es Σβ (traspaso acumulado a 7 meses), con banda del 95% por
-Newey-West; se guarda también el de largo plazo Σβ/(1−ρ) y, como chequeo, el
-cociente de proyecciones locales a 6 meses.
-
-- Sin dato cuando el tipo de cambio casi no se mueve en la ventana (menos de
-  8 meses con |depreciación| ≥ 0,5% o desvío < 0,5 pp): Bolivia hasta 2026.
-- Argentina: variante principal con el dólar paralelo (blue 2011–2012, CCL
-  desde 2013) y variante con el oficial. Inflación de la API del BCRA
-  (variable 27, INDEC; subestimada 2007–2015).
-- Los demás países: IPC (WS_LONG_CPI) y tipo de cambio promedio (WS_XRU) del
-  BIS.
-- Los cambios de régimen (`QUIEBRES` en `financiera.py`) se sombrean en el
-  gráfico durante los 36 meses siguientes.
-
-En el JSON de cada país, `traspaso.variantes[].data` = `[fecha, Σβ, límite
-inferior, superior]` en %; `indicadores.traspaso` es la serie principal.
-
-### Índice de las tres funciones del dinero
-
-`monitor/funciones.py`. Cuánto cumple el dólar cada función del dinero, de 0
-a 1 en la escala natural de cada pata, para los ocho países:
-
-- **Medio de pago**: dólares en los depósitos a la vista del sector privado.
-  Argentina: BCRA, variables 1528/1530/1532 (pesos) y 1565/1567/1569 (dólares),
-  diarias desde 1999, con la variante que suma el circulante
-  (`vista_circulante`). Uruguay: anexo por modalidad de `Depositos.xlsx` (BCU).
-  Bolivia: depósitos a la vista y caja de ahorro del BCB semanal. Brasil y
-  Colombia: 0 (depósitos en dólares de residentes prohibidos o muy
-  restringidos). Perú, Chile y Costa Rica: sin serie abierta, falta la pata.
-- **Unidad de cuenta**: traspaso acumulado a 7 meses, acotado a [0, 1]
-  (Argentina con el dólar paralelo). Bolivia: sin dato (tipo de cambio fijo).
-- **Reserva de valor**: promedio de la dolarización de depósitos y crédito; si
-  no hay series locales, pasivos y crédito en moneda extranjera de los bancos
-  (FMI); Chile, sólo crédito. Alternativa: plazos fijos (`plazo_fijo`, AR).
-
-Índice = promedio simple de las patas disponibles (meses con todas). Con una
-pata faltante el índice es **parcial** (se marca y no se compara con los
-completos); con una sola pata no hay índice. Chequeo: ponderación por el
-primer componente principal (`indicators.pca_weights`). Triángulo estilo
-Aizenman–Chinn–Ito por país (2007, 2015, 2019, 2023 y últimos 12 meses) y, en
-la comparación, uno por país con las tres patas. JSON: bloque `funciones` de
-cada país y `resumen.json` → `paises[].funciones`.
+Se mudó a su propio repositorio, [datos-Fundar/dolarizacion-financiera](https://github.com/datos-Fundar/dolarizacion-financiera), con su tablero, su código y sus datos.
 
 ## Próximos pasos posibles
 
