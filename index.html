@@ -145,6 +145,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .method ul.refs { margin: 0 0 8px; padding-left: 18px; }
 .method ul.refs li { font-size: 13px; line-height: 1.45; margin-bottom: 4px; color: var(--ink-2); }
 .anexo { max-width: 860px; width: calc(100% - 32px); max-height: 85vh; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 20px 24px; }
+/* Embebido en un iframe que crece con el contenido: el "85vh" sería casi toda la
+   página y el cuadro quedaría centrado lejos de los botones. Se abre arriba. */
+html.embebido .anexo { margin-top: 16px; max-height: 80vh; max-height: min(80vh, 760px); }
 .anexo::backdrop { background: rgba(0, 0, 0, 0.35); }
 .anexo-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .anexo-head h2 { margin: 0; }
@@ -1625,6 +1628,29 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       b.innerHTML = "Todavía no hay datos publicados. Corré <code>python -m monitor.build</code> o esperá la primera ejecución diaria de GitHub Actions.";
       document.getElementById("hero-pill").innerHTML = '<span class="dot" style="background:var(--muted)">?</span><span>Sin datos</span>';
     });
+})();
+</script>
+<script>
+// Embebido en la web de Fundar: le avisa a la página que lo contiene la altura
+// del tablero para que el iframe no lo corte, sea cual sea la pantalla.
+(function () {
+  if (window.parent === window) return; // sólo cuando está dentro de un iframe
+  document.documentElement.classList.add('embebido');
+  function sendHeight() {
+    var h = Math.max(
+      document.documentElement.scrollHeight,
+      document.body.scrollHeight
+    );
+    parent.postMessage({ type: 'fundar-iframe-height', height: h }, '*');
+  }
+
+  window.addEventListener('load', sendHeight);
+  window.addEventListener('resize', sendHeight);
+
+  // Avisa cada vez que el contenido cambia de tamaño (gráficos, pestañas, etc.)
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(sendHeight).observe(document.body);
+  }
 })();
 </script>
 </body>
