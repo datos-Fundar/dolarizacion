@@ -3,13 +3,19 @@ name: Monitor de dolarización (actualización diaria)
 on:
   schedule:
     # Días hábiles 19:17 y 22:47 hora Argentina (UTC-3): cierre de mercado y
-    # segunda pasada para tomar datos del BCRA publicados más tarde. GitHub a
-    # veces atrasa o saltea corridas programadas: la de las 6:47 de la mañana
-    # siguiente vuelve a bajar todo y controla que estén los datos del día
-    # hábil (si faltan, la corrida falla y GitHub avisa por mail).
+    # segunda pasada para tomar datos del BCRA publicados más tarde. GitHub
+    # atrasa (a veces horas) o saltea corridas programadas, así que hay pasadas
+    # de respaldo a las 21:17, 0:17 y 4:17: cada una guarda sólo si hay datos
+    # nuevos. La de las 6:47 de la mañana siguiente vuelve a bajar todo y
+    # controla que estén los datos del día hábil (si faltan, la corrida falla
+    # y GitHub avisa por mail); la de las 8:17 es su respaldo.
     - cron: "17 22 * * 1-5"
+    - cron: "17 0 * * 2-6"
     - cron: "47 1 * * 2-6"
+    - cron: "17 3 * * 2-6"
+    - cron: "17 7 * * 2-6"
     - cron: "47 9 * * 2-6"
+    - cron: "17 11 * * 2-6"
   workflow_dispatch:
   push:
     branches: [main]

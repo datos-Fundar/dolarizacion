@@ -247,7 +247,7 @@ cambiaria (*exchange market pressure*, EMP).
 
 ## Monitor de Dolarización Financiera
 
-Se mudó a su propio repositorio, [datos-Fundar/dolarizacion-financiera](https://github.com/datos-Fundar/dolarizacion-financiera), con su tablero, su código y sus datos.
+Se sacó del sitio en diciembre de 2026. Su tablero, su código y sus datos quedan en el historial de este repositorio (último commit con `financiera/`: 2dc63ac).
 
 ## Próximos pasos posibles
 
