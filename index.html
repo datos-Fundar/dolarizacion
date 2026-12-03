@@ -51,8 +51,8 @@ body { background: var(--page); color: var(--ink); font-family: var(--font); fon
 .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 64px; }
 header.top { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; justify-content: space-between; margin-bottom: 18px;
   background: var(--nav-bg); color: var(--nav-ink); border-radius: 10px; padding: 22px 26px; }
-.top-brand { display: flex; align-items: center; gap: 22px; min-width: 0; }
-.logo-fundar { display: block; width: 120px; height: auto; flex-shrink: 0; }
+.top-brand { display: flex; align-items: flex-start; gap: 64px; min-width: 0; }
+.logo-fundar { display: block; width: 96px; height: auto; flex-shrink: 0; margin-top: 2px; }
 .top-brand .titulos { border-left: 1px solid rgba(255,255,255,0.18); padding-left: 22px; min-width: 0; }
 .eyebrow { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 4px; }
 .eyebrow b { color: var(--verde); font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
@@ -570,6 +570,8 @@ html.embebido .anexo { margin-top: 16px; max-height: 80vh; max-height: min(80vh,
 
   // Dirección pública del tablero (para los enlaces que se comparten).
   const PUBLICO = "https://dolar.fund.ar/";
+  // Dirección para citar el Termómetro (la página en la web de Fundar).
+  const CITA_URL = "https://fund.ar/termometro-cambiario/";
   const FUENTES_TODAS = "BCRA, Ámbito, ArgentinaDatos, A3 Mercados y Secretaría de Finanzas";
   // Nombres más claros para leer el tablero (el nombre técnico queda en la ayuda).
   const NOMBRES = {
@@ -1609,7 +1611,7 @@ html.embebido .anexo { margin-top: 16px; max-height: 80vh; max-height: min(80vh,
   });
 
   function renderAbiertos() {
-    document.getElementById("cita").innerHTML = `<b>Cómo citar:</b> Fundar (${(DATA.headline.date || "").slice(0, 4)}). <i>Termómetro cambiario</i>. Datos al ${fechaLarga(DATA.headline.date)}. ${PUBLICO}`;
+    document.getElementById("cita").innerHTML = `<b>Cómo citar:</b> Fundar (${(DATA.headline.date || "").slice(0, 4)}). <i>Termómetro cambiario</i>. Datos al ${fechaLarga(DATA.headline.date)}. ${CITA_URL}`;
   }
 
   window.addEventListener("resize", () => charts.forEach((c) => c.resize()));
