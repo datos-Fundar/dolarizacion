@@ -823,7 +823,7 @@ html.embebido .anexo { margin-top: 16px; max-height: 80vh; max-height: min(80vh,
     document.getElementById("claves-items").innerHTML = (cl.noticias || []).map((it) =>
       `<div class="clave noticia"><span class="tema">Noticia · ${dia(it.fecha)}</span><b>${esc(it.titular)}</b><p>${esc(it.bajada)}</p></div>`).join("") +
       cl.items.map((it) =>
-      `<div class="clave"><b>${esc(it.titular)}${ayuda(it.ayuda)}</b><p>${esc(it.bajada)}</p></div>`).join("");
+      `<div class="clave"><b>${esc(it.titular)}</b><p>${esc(it.bajada)}</p></div>`).join("");
     document.getElementById("claves-origen").textContent = cl.origen === "editorial"
       ? "Lectura de Fundar." : "";
     const tx = document.getElementById("claves-texto");
