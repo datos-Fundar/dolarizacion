@@ -43,10 +43,10 @@ siguen en el código, pero no se muestran en el tablero.
 
 ## Cómo se actualiza
 
-El workflow `.github/workflows/actualizar.yml` corre una vez por día, de
-noche: los días hábiles a las 23:17, con pasadas de respaldo a las 0:17,
-1:47 y 3:17 y un control final a las 5:47 (hora argentina). Si GitHub atrasa
-una pasada hasta después de las 8, no guarda nada, para que el tablero no
+El workflow `.github/workflows/actualizar.yml` corre una vez por día hábil,
+a las 23 (hora argentina), con respaldos cada 15 minutos hasta las 24 por si
+falla; la de las 24 controla que estén los datos del día. Si GitHub atrasa
+una corrida hasta después de las 8, no guarda nada, para que el tablero no
 cambie durante el día. En cada corrida:
 
 1. Descarga las series.
