@@ -16,10 +16,13 @@ on:
     - cron: "45 2 * * 2-6"
     - cron: "0 3 * * 2-6"
   workflow_dispatch:
+  # Al mergear un cambio de código o de las claves de la semana, se recalcula
+  # y se publica en el momento (no espera a las 23).
   push:
     branches: [main]
     paths:
       - "monitor/**"
+      - "reportes/claves/**"
 
 permissions:
   contents: write
