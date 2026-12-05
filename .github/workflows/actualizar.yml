@@ -2,20 +2,19 @@ name: Monitor de dolarización (actualización diaria)
 
 on:
   schedule:
-    # Días hábiles 19:17 y 22:47 hora Argentina (UTC-3): cierre de mercado y
-    # segunda pasada para tomar datos del BCRA publicados más tarde. GitHub
-    # atrasa (a veces horas) o saltea corridas programadas, así que hay pasadas
-    # de respaldo a las 21:17, 0:17 y 4:17: cada una guarda sólo si hay datos
-    # nuevos. La de las 6:47 de la mañana siguiente vuelve a bajar todo y
+    # Una sola actualización por día, de noche, para que el tablero no cambie
+    # durante el día. Días hábiles 23:17, 0:17, 1:47 y 3:17 hora Argentina
+    # (UTC-3): varias pasadas por si GitHub atrasa o saltea alguna; cada una
+    # guarda sólo si hay datos nuevos. La de las 5:47 vuelve a bajar todo y
     # controla que estén los datos del día hábil (si faltan, la corrida falla
-    # y GitHub avisa por mail); la de las 8:17 es su respaldo.
-    - cron: "17 22 * * 1-5"
-    - cron: "17 0 * * 2-6"
-    - cron: "47 1 * * 2-6"
+    # y GitHub avisa por mail). Si GitHub atrasa una pasada programada hasta
+    # después de las 8, no guarda nada: espera a la noche siguiente. Las
+    # corridas manuales (Run workflow) guardan a cualquier hora.
+    - cron: "17 2 * * 2-6"
     - cron: "17 3 * * 2-6"
-    - cron: "17 7 * * 2-6"
-    - cron: "47 9 * * 2-6"
-    - cron: "17 11 * * 2-6"
+    - cron: "47 4 * * 2-6"
+    - cron: "17 6 * * 2-6"
+    - cron: "47 8 * * 2-6"
   workflow_dispatch:
   push:
     branches: [main]
@@ -53,6 +52,11 @@ jobs:
 
       - name: Publicar datos
         run: |
+          HORA=$(TZ=America/Argentina/Buenos_Aires date +%-H)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$HORA" -ge 8 ] && [ "$HORA" -lt 22 ]; then
+            echo "Corrida programada atrasada (son las $HORA hs en Argentina): no se guarda para no cambiar el tablero durante el día."
+            exit 0
+          fi
           git config user.name "monitor-dolarizacion[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data
@@ -72,10 +76,10 @@ jobs:
           fi
 
       - name: Controlar los datos del día
-        # Informa siempre en el resumen de la corrida; en la pasada de la
-        # mañana (6:47) un dato faltante o trabado hace fallar la corrida.
+        # Informa siempre en el resumen de la corrida; en la última pasada
+        # (5:47) un dato faltante o trabado hace fallar la corrida.
         run: |
-          if [ "${{ github.event.schedule }}" = "47 9 * * 2-6" ]; then
+          if [ "${{ github.event.schedule }}" = "47 8 * * 2-6" ]; then
             python -m monitor.control --estricto
           else
             python -m monitor.control
