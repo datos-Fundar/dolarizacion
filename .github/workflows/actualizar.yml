@@ -2,19 +2,20 @@ name: Monitor de dolarización (actualización diaria)
 
 on:
   schedule:
-    # Una actualización por día hábil a las 23 hora Argentina (UTC-3), para
-    # que el tablero no cambie durante el día. Si esa corrida falla o GitHub
-    # la saltea, hay respaldos cada 15 minutos hasta las 24: cada uno se
-    # saltea si ya hay una actualización completa de la última hora y media.
-    # La de las 24 controla que estén los datos del día (si faltan, la
+    # Una actualización por día hábil a las 23:07 hora Argentina (UTC-3),
+    # para que el tablero no cambie durante el día. Si esa corrida falla o
+    # GitHub la saltea, hay respaldos cada 15 minutos hasta las 0:07: cada uno
+    # se saltea si ya hay una actualización completa de la última hora y
+    # media. Los minutos no son en punto porque a esa hora GitHub está más
+    # cargado y atrasa o descarta más corridas. La de las 0:07 controla que estén los datos del día (si faltan, la
     # corrida falla y GitHub avisa por mail). Si GitHub atrasa una corrida
-    # programada hasta después de las 8, no guarda nada. Las corridas
-    # manuales (Run workflow) guardan a cualquier hora.
-    - cron: "0 2 * * 2-6"
-    - cron: "15 2 * * 2-6"
-    - cron: "30 2 * * 2-6"
-    - cron: "45 2 * * 2-6"
-    - cron: "0 3 * * 2-6"
+    # programada hasta después de las 8, sólo guarda si esa noche no se
+    # guardó nada. Las corridas manuales (Run workflow) guardan a cualquier hora.
+    - cron: "7 2 * * 2-6"
+    - cron: "22 2 * * 2-6"
+    - cron: "37 2 * * 2-6"
+    - cron: "52 2 * * 2-6"
+    - cron: "7 3 * * 2-6"
   workflow_dispatch:
   # Al mergear un cambio de código o de las claves de la semana, se recalcula
   # y se publica en el momento (no espera a las 23).
@@ -54,7 +55,7 @@ jobs:
         # guardó datos completos en la última hora y media.
         id: listo
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "0 2 * * 2-6" ] \
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "7 2 * * 2-6" ] \
              && python -c "import json,sys,datetime as dt; g=dt.datetime.fromisoformat(json.load(open('data/monitor.json'))['generated_at']); sys.exit(0 if dt.datetime.now(dt.timezone.utc)-g < dt.timedelta(minutes=90) else 1)" \
              && python -m monitor.control --estricto; then
             echo "Ya hay una actualización completa reciente: este respaldo no hace nada."
@@ -69,9 +70,21 @@ jobs:
       - name: Publicar datos
         if: steps.listo.outputs.listo != 'si'
         run: |
-          HORA=$(TZ=America/Argentina/Buenos_Aires date +%-H)
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$HORA" -ge 8 ] && [ "$HORA" -lt 22 ]; then
-            echo "Corrida programada atrasada (son las $HORA hs en Argentina): no se guarda para no cambiar el tablero durante el día."
+          # Una corrida programada que GitHub atrasó hasta el día (8 a 22 hs)
+          # no guarda si anoche ya se guardó: así el tablero no cambia durante
+          # el día. Si anoche no se guardó nada (GitHub atrasó o salteó todas
+          # las corridas), guarda igual, para no quedar un día sin datos.
+          if [ "${{ github.event_name }}" = "schedule" ] && git show HEAD:data/monitor.json | python -c "
+          import json, sys, datetime as dt
+          ar = dt.timezone(dt.timedelta(hours=-3))
+          ahora = dt.datetime.now(ar)
+          if not 8 <= ahora.hour < 22:
+              sys.exit(1)
+          anoche = (ahora - dt.timedelta(days=1)).replace(hour=22, minute=0, second=0, microsecond=0)
+          guardado = dt.datetime.fromisoformat(json.load(sys.stdin)['generated_at'])
+          sys.exit(0 if guardado >= anoche else 1)
+          "; then
+            echo "Corrida atrasada hasta el día y anoche ya se guardó: no se guarda para no cambiar el tablero durante el día."
             exit 0
           fi
           git config user.name "monitor-dolarizacion[bot]"
@@ -96,7 +109,7 @@ jobs:
         # Informa siempre en el resumen de la corrida; en la última pasada
         # (24 hs) un dato faltante o trabado hace fallar la corrida.
         run: |
-          if [ "${{ github.event.schedule }}" = "0 3 * * 2-6" ]; then
+          if [ "${{ github.event.schedule }}" = "7 3 * * 2-6" ]; then
             python -m monitor.control --estricto
           else
             python -m monitor.control
