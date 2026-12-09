@@ -6,8 +6,9 @@
 Revisa en data/monitor.json:
 - que todas las fuentes hayan respondido (sources_status == "ok");
 - que el riesgo país, el oficial, el MEP y el CCL tengan dato del último día
-  hábil con mercado (el más reciente entre esas series) y que ese día no sea
-  de hace más de 5 días corridos (fines de semana largos incluidos);
+  hábil con mercado local (el más reciente del MEP y el CCL; el riesgo país y
+  el oficial de respaldo pueden tener dato también los feriados) y que ese día
+  no sea de hace más de 5 días corridos (fines de semana largos incluidos);
 - que el MEP y el CCL no repitan exacto el valor del día anterior (fuente
   trabada).
 
@@ -27,6 +28,7 @@ from . import config
 SERIES = {"riesgo_pais": "Riesgo país", "tc_oficial_ref": "Dólar oficial (A3500)",
           "usd_mep": "Dólar MEP", "usd_ccl": "Dólar CCL"}
 SIN_REPETIDOS = ("usd_mep", "usd_ccl")
+MERCADO_LOCAL = ("usd_mep", "usd_ccl")
 MAX_DIAS = 5
 
 
@@ -42,7 +44,11 @@ def revisar(d: dict, hoy: datetime | None = None) -> tuple[list[str], list[str]]
     fechas = [f for f in ultimas.values() if f]
     if not fechas:
         return ["No hay datos de las series diarias."], resumen
-    ref = max(fechas)
+    # El día de referencia es el último con mercado local (MEP o CCL). El
+    # riesgo país y el oficial de respaldo también tienen dato los feriados,
+    # así que pueden quedar un día adelante sin que falte nada.
+    locales = [ultimas[k] for k in MERCADO_LOCAL if ultimas.get(k)]
+    ref = max(locales) if locales else max(fechas)
     if (hoy - datetime.fromisoformat(ref).date()).days > MAX_DIAS:
         problemas.append(f"El último dato de mercado es del {ref}: hace más de {MAX_DIAS} días.")
     for k, nombre in SERIES.items():
@@ -50,7 +56,7 @@ def revisar(d: dict, hoy: datetime | None = None) -> tuple[list[str], list[str]]
         datos = [x for x in (s.get("data") or []) if x[1] is not None]
         f = s.get("last_date")
         resumen.append(f"{nombre}: {datos[-1][1] if datos else '–'} ({f or 'sin dato'})")
-        if f != ref:
+        if not f or f < ref:
             problemas.append(f"{nombre}: el último dato es del {f}, falta el del {ref}.")
         if k in SIN_REPETIDOS and len(datos) >= 2 and datos[-1][1] == datos[-2][1]:
             problemas.append(f"{nombre}: repite el valor del día anterior ({datos[-1][1]}); la fuente puede estar trabada.")

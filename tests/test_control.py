@@ -31,6 +31,16 @@ def test_control_detecta_problemas():
     assert "no respondió" in texto and "Riesgo país" in texto and "repite" in texto
 
 
+def test_control_feriado_no_es_faltante():
+    # Feriado: el riesgo país y el oficial tienen dato, el MEP y el CCL no.
+    d = _datos()
+    for k in ("riesgo_pais", "tc_oficial_ref"):
+        d["series"][k]["last_date"] = "2026-11-30"
+        d["series"][k]["data"].append(["2026-11-30", 970])
+    problemas, _ = control.revisar(d, HOY)
+    assert problemas == []
+
+
 def test_control_dato_viejo():
     problemas, _ = control.revisar(_datos(), datetime(2026, 12, 10))
     assert any("hace más de" in p for p in problemas)
