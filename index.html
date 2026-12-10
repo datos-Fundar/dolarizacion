@@ -771,10 +771,10 @@ html.embebido .anexo { margin-top: 16px; max-height: 80vh; max-height: min(80vh,
     const xs = (DATA.ipd.indice || []).filter((x) => x[1] != null);
     const ai = xs.length > 1 ? xs[xs.length - 2] : null;
     const dd = ai && h.indice != null ? h.indice - ai[1] : null;
-    const act = DATA.generated_at ? new Date(DATA.generated_at).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", " a las") : "";
+    const [, dm, dd2] = h.date ? h.date.split("-") : [];
     document.getElementById("hero-kv").innerHTML = h.date
-      ? `<span class="hero-act">Última actualización: ${act ? act + " hs" : "–"} (actualización automática diaria a las 23 hs)</span>` +
-        `Datos al ${fechaLarga(h.date)}.` + (dd == null ? "" : ` Contra el día hábil anterior: ${Math.abs(dd) < 0.05 ? "sin cambios" : (dd > 0 ? "+" : "−") + nf(Math.abs(dd), 1) + " puntos"}.`)
+      ? `<span class="hero-act">Datos al ${+dd2}/${+dm} (actualización automática diaria a las 23 hs)</span>` +
+        (dd == null ? "" : `Contra el día hábil anterior: ${Math.abs(dd) < 0.05 ? "sin cambios" : (dd > 0 ? "+" : "−") + nf(Math.abs(dd), 1) + " puntos"}.`)
       : "";
     // Subíndices, cada uno en su termómetro, con su cambio en la semana.
     const bl = Object.entries(DATA.ipd.blocks || {}).filter(([, b]) => b.indice_last != null);
