@@ -278,7 +278,7 @@ html.embebido .anexo { margin-top: 16px; max-height: 80vh; max-height: min(80vh,
         <span class="eyebrow">Monitor diario</span>
         <h1>Termómetro cambiario</h1>
         <p class="sub" id="sub">¿Qué tan fuerte es la presión sobre el peso? ¿Qué señales da la economía sobre la demanda de dólares?</p>
-        <p class="lead">El Termómetro cambiario de Fundar reúne 13 indicadores para entender la evolución de la presión cambiaria y las decisiones de cobertura en dólares en la Argentina. Se actualiza todos los días hábiles a las 23 hs (hora argentina).</p>
+        <p class="lead">El Termómetro cambiario de Fundar reúne 13 indicadores para entender la evolución de la presión cambiaria y las decisiones de cobertura en dólares en la Argentina. Se actualiza automáticamente todos los días hábiles por la mañana.</p>
       </div>
     </div>
     <div class="controls">
@@ -773,7 +773,7 @@ html.embebido .anexo { margin-top: 16px; max-height: 80vh; max-height: min(80vh,
     const dd = ai && h.indice != null ? h.indice - ai[1] : null;
     const [, dm, dd2] = h.date ? h.date.split("-") : [];
     document.getElementById("hero-kv").innerHTML = h.date
-      ? `<span class="hero-act">Datos al ${+dd2}/${+dm} (actualización automática diaria a las 23 hs)</span>` +
+      ? `<span class="hero-act">Datos al ${+dd2}/${+dm} (actualización automática diaria por la mañana)</span>` +
         (dd == null ? "" : `Contra el día hábil anterior: ${Math.abs(dd) < 0.05 ? "sin cambios" : (dd > 0 ? "+" : "−") + nf(Math.abs(dd), 1) + " puntos"}.`)
       : "";
     // Subíndices, cada uno en su termómetro, con su cambio en la semana.
