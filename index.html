@@ -130,6 +130,7 @@ table.contrib tr td.up { color: var(--div-pos); } table.contrib tr td.down { col
 .firma { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); }
 .firma .marca { font-size: 12px; color: var(--muted); }
 .firma .marca b { color: var(--ink); font-weight: 700; }
+.firma .informe-especial { flex-basis: 100%; margin: 0; font-weight: 600; color: var(--ink-2); }
 .empty { color: var(--muted); font-size: 13px; padding: 24px 8px; text-align: center; border: 1px dashed var(--axis); border-radius: 8px; margin-top: 10px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); }
@@ -469,6 +470,7 @@ html.embebido .anexo { margin-top: 16px; max-height: 80vh; max-height: min(80vh,
   </div>
   <div id="toast" role="status" hidden></div>
   <div class="firma">
+    <p class="note informe-especial">Último informe especial: <a href="informes/2026-12-presion-preelectoral.pdf" target="_blank" rel="noopener">La presión preelectoral llegó antes (diciembre 2026, PDF)</a></p>
     <p class="note" id="foot"></p>
     <span class="marca">Un monitor de <b>Fundar</b> · fund.ar</span>
   </div>
