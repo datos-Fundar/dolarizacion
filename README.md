@@ -45,11 +45,12 @@ siguen en el código, pero no se muestran en el tablero.
 
 El workflow `.github/workflows/actualizar.yml` está programado una vez por
 día hábil a las 23:07 (hora argentina), con respaldos cada 15 minutos hasta
-las 0:07. En la práctica GitHub atrasa estas corridas programadas hasta muchas
-horas después (a veces a la tarde siguiente), así que el tablero se presenta
-como de **actualización automática diaria**, sin hora. Una corrida que llega de día sólo guarda si desde la
-noche anterior no se guardó nada, para que el tablero no cambie durante el
-día. En cada corrida:
+las 0:07 y otros de madrugada (2:17, 4:17, 6:17 y 8:17). GitHub atrasa mucho
+las corridas programadas, así que la primera que efectivamente arranca
+guarda y las demás no hacen nada; por eso el tablero se presenta como de
+**actualización automática diaria**, sin hora. Una corrida que llega de día
+sólo guarda si desde la noche anterior no se guardó nada, para que el
+tablero no cambie durante el día. En cada corrida:
 
 1. Descarga las series.
 2. Recalcula el ID.
