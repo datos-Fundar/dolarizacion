@@ -16,6 +16,11 @@ on:
     - cron: "37 2 * * 2-6"
     - cron: "52 2 * * 2-6"
     - cron: "7 3 * * 2-6"
+    # Más respaldos de madrugada y a primera hora (2:17, 4:17, 6:17 y 8:17).
+    # GitHub viene atrasando muchísimo las corridas de la noche; con más
+    # horarios, la primera que efectivamente arranque guarda y las demás no
+    # hacen nada.
+    - cron: "17 5,7,9,11 * * 2-6"
   workflow_dispatch:
   # Al mergear un cambio de código o de las claves de la semana, se recalcula
   # y se publica en el momento (no espera a las 23).
@@ -51,14 +56,21 @@ jobs:
         run: python -m pytest -q
 
       - name: ¿Ya está actualizado?
-        # Los respaldos (23:15 a 24) no hacen nada si una corrida anterior ya
-        # guardó datos completos en la última hora y media.
+        # Una corrida programada no hace nada si desde anoche a las 22 ya se
+        # guardó una actualización completa (la guardó otra corrida antes).
         id: listo
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "7 2 * * 2-6" ] \
-             && python -c "import json,sys,datetime as dt; g=dt.datetime.fromisoformat(json.load(open('data/monitor.json'))['generated_at']); sys.exit(0 if dt.datetime.now(dt.timezone.utc)-g < dt.timedelta(minutes=90) else 1)" \
-             && python -m monitor.control --estricto; then
-            echo "Ya hay una actualización completa reciente: este respaldo no hace nada."
+          if [ "${{ github.event_name }}" = "schedule" ] && python -c "
+          import json, sys, datetime as dt
+          ar = dt.timezone(dt.timedelta(hours=-3))
+          ahora = dt.datetime.now(ar)
+          corte = ahora.replace(hour=22, minute=0, second=0, microsecond=0)
+          if ahora.hour < 22:
+              corte -= dt.timedelta(days=1)
+          g = dt.datetime.fromisoformat(json.load(open('data/monitor.json'))['generated_at'])
+          sys.exit(0 if g >= corte else 1)
+          " && python -m monitor.control --estricto; then
+            echo "Desde anoche ya hay una actualización completa: esta corrida no hace nada."
             echo "listo=si" >> "$GITHUB_OUTPUT"
           fi
 
