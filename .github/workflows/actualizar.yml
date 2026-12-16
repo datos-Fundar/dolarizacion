@@ -11,10 +11,9 @@ on:
     # corrida falla y GitHub avisa por mail). Si GitHub atrasa una corrida
     # programada hasta después de las 8, sólo guarda si esa noche no se
     # guardó nada. Las corridas manuales (Run workflow) guardan a cualquier hora.
-    - cron: "7 2 * * 2-6"
-    - cron: "22 2 * * 2-6"
-    - cron: "37 2 * * 2-6"
-    - cron: "52 2 * * 2-6"
+    # 20 disparos entre las 23:00 y las 23:57 (uno cada 3 minutos): el
+    # primero que arranca guarda y los demás no hacen nada.
+    - cron: "*/3 2 * * 2-6"
     - cron: "7 3 * * 2-6"
     # Más respaldos de madrugada y a primera hora (2:17, 4:17, 6:17 y 8:17).
     # GitHub viene atrasando muchísimo las corridas de la noche; con más
