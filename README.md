@@ -44,8 +44,8 @@ siguen en el código, pero no se muestran en el tablero.
 ## Cómo se actualiza
 
 El workflow `.github/workflows/actualizar.yml` está programado una vez por
-día hábil a las 23:07 (hora argentina), con respaldos cada 15 minutos hasta
-las 0:07 y otros de madrugada (2:17, 4:17, 6:17 y 8:17). GitHub atrasa mucho
+día hábil cada 3 minutos entre las 23:00 y las 23:57 (hora argentina), a
+las 0:07 y de madrugada (2:17, 4:17, 6:17 y 8:17). GitHub atrasa mucho
 las corridas programadas, así que la primera que efectivamente arranca
 guarda y las demás no hacen nada; por eso el tablero se presenta como de
 **actualización automática diaria**, sin hora. Una corrida que llega de día
