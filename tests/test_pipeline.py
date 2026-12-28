@@ -678,3 +678,16 @@ def test_conversion_dl_resta_al_que_vence(tmp_path, monkeypatch):
                          "vno_adjudicado_usd": 774.0, "vencimiento": "2026-10-30", "vno_circulacion_usd": 5348.0}])
     f = licitaciones.flujo_neto(1, lic, conv=conv)
     assert round(f.loc["2026-10-30", "vencido"]) == 1452  # 5.348 menos los 3.896 convertidos
+
+
+def test_calendario_local_saca_feriado_sin_mercado():
+    """Después del último A3500, un feriado (sin MEP ni CCL) no cuenta como
+    día hábil aunque el riesgo país traiga dato; un día con mercado sí."""
+    d = pd.to_datetime(["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28"])
+    index = pd.DatetimeIndex(d)
+    a3500 = pd.Series(1.0, index=d[:2])           # el A3500 llega hasta el 23
+    mercado = pd.Series(1.0, index=d[[0, 1, 2, 4]])  # el 25 no hubo mercado
+    daily = {"tc_a3500": a3500, "usd_mep": mercado, "usd_ccl": mercado,
+             "riesgo_pais": pd.Series(1.0, index=d)}
+    out = build.calendario_local(index, daily)
+    assert list(out.strftime("%m-%d")) == ["12-22", "12-23", "12-24", "12-28"]
