@@ -640,6 +640,28 @@ def build_payload(panel: pd.DataFrame, ipd: dict, compras: pd.DataFrame,
     }
 
 
+def calendario_local(index: pd.DatetimeIndex, daily: dict) -> pd.DatetimeIndex:
+    """Saca los feriados locales del calendario. Hasta donde llega el A3500 del
+    BCRA (sólo se publica en días hábiles), el calendario es el suyo. Después
+    de su último dato (el A3500 del día sale tarde), un día cuenta sólo si
+    tuvo mercado local: dato del MEP o del CCL. Sin esto, en un feriado el
+    riesgo país y el oficial de respaldo, que traen dato igual, armaban un
+    día hábil con los valores del anterior."""
+    a3500 = daily.get("tc_a3500")
+    if not getattr(config, "CALENDARIO_BCRA", True) or a3500 is None or a3500.dropna().empty:
+        return index
+    cal = a3500.dropna().index
+    index = index[(index < cal.min()) | (index > cal.max()) | index.isin(cal)]
+    mercado = pd.DatetimeIndex([])
+    for key in ("usd_mep", "usd_ccl"):
+        s = daily.get(key)
+        if s is not None and not s.dropna().empty:
+            mercado = mercado.union(s.dropna().index)
+    if mercado.empty:
+        return index
+    return index[(index <= cal.max()) | index.isin(mercado)]
+
+
 def run(offline: bool = False) -> dict:
     raw, status = fetch_all(offline)
     daily = {k: v for k, v in raw.items() if v is not None and not v.empty}
@@ -649,10 +671,7 @@ def run(offline: bool = False) -> dict:
     # Feriados afuera: hasta donde llega el A3500 del BCRA (sólo se publica en
     # días hábiles), el calendario es el suyo. Otras series (riesgo país,
     # reservas) traen dato en feriados locales y los colaban como días hábiles.
-    a3500 = daily.get("tc_a3500")
-    if getattr(config, "CALENDARIO_BCRA", True) and a3500 is not None and not a3500.dropna().empty:
-        cal = a3500.dropna().index
-        index = index[(index < cal.min()) | (index > cal.max()) | index.isin(cal)]
+    index = calendario_local(index, daily)
     panel = indicators.align(daily, index)
 
     futuros = load_futures(offline)
