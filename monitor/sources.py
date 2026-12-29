@@ -174,19 +174,34 @@ def argentinadatos_riesgo_pais(name: str = "riesgo_pais") -> pd.Series:
 AMBITO_BASE = "https://mercados.ambito.com/"
 
 
-def _ambito_tramo(ruta: str, desde: date, hasta: date) -> list[tuple]:
+# Tope de consultas fallidas por serie y corrida. Cuando Ámbito responde con
+# error, cada tramo se parte en dos hasta llegar a días sueltos; sin tope, una
+# caída del servidor generaba cientos de consultas y la corrida quedaba horas
+# colgada (pasó el 29/12/2026 con el riesgo país).
+AMBITO_MAX_FALLOS = 12
+AMBITO_TIMEOUT = 30
+
+
+def _ambito_tramo(ruta: str, desde: date, hasta: date, fallos: list | None = None) -> list[tuple]:
     """Una consulta al histórico de Ámbito. Si el servidor falla (pasa con
-    algunos tramos), la parte en dos hasta llegar a días sueltos."""
+    algunos tramos), la parte en dos hasta llegar a días sueltos, con un tope
+    de AMBITO_MAX_FALLOS consultas fallidas (después devuelve lo que tenga)."""
+    fallos = [0] if fallos is None else fallos
+    if fallos[0] >= AMBITO_MAX_FALLOS:
+        return []
     url = f"{AMBITO_BASE}/{ruta}/historico-general/{desde:%Y-%m-%d}/{hasta:%Y-%m-%d}"
     try:
-        r = _session.get(url, timeout=60, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+        r = _session.get(url, timeout=AMBITO_TIMEOUT,
+                         headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
         r.raise_for_status()
         filas = r.json()[1:]
     except Exception:  # noqa: BLE001
-        if desde >= hasta:
+        fallos[0] += 1
+        if desde >= hasta or fallos[0] >= AMBITO_MAX_FALLOS:
             return []
         medio = desde + (hasta - desde) / 2
-        return _ambito_tramo(ruta, desde, medio) + _ambito_tramo(ruta, medio + pd.Timedelta(days=1), hasta)
+        return (_ambito_tramo(ruta, desde, medio, fallos)
+                + _ambito_tramo(ruta, medio + pd.Timedelta(days=1), hasta, fallos))
     out = []
     for f in filas:
         try:
@@ -202,10 +217,11 @@ def ambito_historico(ruta: str, name: str, desde: str) -> pd.Series:
     """Histórico de Ámbito (venta o referencia) desde `desde`, por años."""
     hoy = pd.Timestamp.today().normalize()
     filas = []
+    fallos = [0]
     for y in range(int(desde[:4]), hoy.year + 1):
         d = max(pd.Timestamp(f"{y}-01-01"), pd.Timestamp(desde))
         h = min(pd.Timestamp(f"{y}-12-31"), hoy)
-        filas += _ambito_tramo(ruta, d, h)
+        filas += _ambito_tramo(ruta, d, h, fallos)
     if not filas:
         return pd.Series(dtype=float, name=name)
     s = pd.DataFrame(filas, columns=["fecha", "valor"]).groupby("fecha")["valor"].last().sort_index()

@@ -691,3 +691,18 @@ def test_calendario_local_saca_feriado_sin_mercado():
              "riesgo_pais": pd.Series(1.0, index=d)}
     out = build.calendario_local(index, daily)
     assert list(out.strftime("%m-%d")) == ["12-22", "12-23", "12-24", "12-28"]
+
+
+def test_ambito_caido_no_cuelga(monkeypatch):
+    """Con Ámbito respondiendo error siempre, la bisección se corta en
+    AMBITO_MAX_FALLOS consultas y devuelve una serie vacía."""
+    llamadas = []
+
+    def falla(url, **kw):
+        llamadas.append(url)
+        raise sources.requests.ConnectionError("500")
+
+    monkeypatch.setattr(sources._session, "get", falla)
+    s = sources.ambito_historico("riesgopais", "riesgo_pais", "2025-06-01")
+    assert s.empty
+    assert len(llamadas) == sources.AMBITO_MAX_FALLOS
