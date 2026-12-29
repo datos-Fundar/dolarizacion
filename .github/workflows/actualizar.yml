@@ -33,7 +33,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: monitor-dolarizacion
+  # Grupo nuevo (dic-2026): la corrida #329 quedó trabada en el grupo
+  # anterior y no se podía cancelar.
+  group: monitor-dolarizacion-2
   cancel-in-progress: false
 
 jobs:
